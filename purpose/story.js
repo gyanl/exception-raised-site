@@ -527,15 +527,17 @@ function countryGraph(cell, row) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '-50 -50 100 100');
   svg.setAttribute('aria-hidden', 'true');
-  const nodes = Array.from({length: Number(cell.textContent)}, (_, i) => {
+  const count = Number(cell.textContent);
+  const nodes = Array.from({length: count}, (_, i) => {
     const group = document.createElementNS(svg.namespaceURI, 'g');
     group.innerHTML = '<line stroke="currentColor"/><circle r="5"/>';
     svg.append(group);
-    const angle = i * 2.4 + row * 1.3;
+    const angle = i * 2 * Math.PI / count;
+    const homeX = 37 * Math.sin(angle);
+    const homeY = -37 * Math.cos(angle);
     return {
       group, line: group.firstElementChild, circle: group.lastElementChild,
-      x: Math.cos(angle) * 24, y: Math.sin(angle) * 24, vx: 0, vy: 0,
-      rest: 34 + 5 * Math.sin(4 * i + row)
+      homeX, homeY, x: homeX, y: homeY, vx: 0, vy: 0
     };
   });
   cell.prepend(svg);
@@ -550,24 +552,18 @@ function countryGraph(cell, row) {
   }
 
   function tick() {
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = 0; j < i; j++) repel(nodes[i], nodes[j], 42, 16);
-    }
     for (const node of nodes) {
       if (node === dragged) {
         node.vx = node.vy = 0;
         continue;
       }
-      const spring = .18 * (node.rest / Math.hypot(node.x, node.y) - 1);
-      node.vx = (node.vx + node.x * spring) * .74;
-      node.vy = (node.vy + node.y * spring) * .74;
+      // Let the dragged dot push its neighbors, then restore the regular ring.
+      if (dragged) repel(node, dragged, 42, 16);
+      node.vx = (node.vx + (node.homeX - node.x) * .18) * .74;
+      node.vy = (node.vy + (node.homeY - node.y) * .18) * .74;
       place(node, node.x + node.vx, node.y + node.vy);
     }
   }
-
-  // Settle each small layout once. Only the staggered scale changes
-  // during the scroll reveal. A drag restarts the springs.
-  for (let i = 0; i < 100; i++) tick();
 
   svg.addEventListener('pointerdown', event => {
     if (still.matches || event.button || dragged) return;
@@ -602,8 +598,8 @@ function countryGraph(cell, row) {
       steps -= iterations;
       if (steps) requestDraw();
     }
-    nodes.forEach(({group, circle, line, x, y}, i) => {
-      if (growing) group.setAttribute('transform', 'scale(' + smooth((t - i * .025) / .77) + ')');
+    nodes.forEach(({group, circle, line, x, y}) => {
+      if (growing) group.setAttribute('transform', 'scale(' + t + ')');
       if (!moving && line.hasAttribute('x2')) return;
       line.setAttribute('x2', x);
       line.setAttribute('y2', y);
