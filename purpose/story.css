@@ -360,8 +360,10 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .draw :is(#retention, #opportunity) svg {
   fill: none;
   stroke: var(--accent);
-  stroke-width: .65;
+  stroke-width: .74;
   stroke-linecap: round;
+  height: clamp(160px, 55cqw, 325px);
+  width: 100%;
 }
 .draw :is(#retention, #opportunity) path:first-child { stroke: var(--empty-dot) }
 .draw :is(#retention, #opportunity) td {
@@ -370,41 +372,15 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   letter-spacing: -.035em;
 }
 .draw :is(#retention, #opportunity) tbody {
-  --column-height: clamp(160px, 55cqw, 325px);
   display: grid;
-}
-.draw #retention tbody {
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 20%;
+  justify-content: space-between;
   align-content: center;
 }
-.draw #retention tr { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px }
-.draw #retention th { line-height: 1.15; min-height: 2.3em; align-self: center }
-.draw #retention td { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px }
-.draw #retention svg { height: var(--column-height); width: 100% }
-.draw #opportunity tbody {
-  /* Match the outer edges of the 4 × 25 columns centered at 10% and 90%. */
-  padding-inline: calc(10cqw - var(--column-height) * 2 / 25);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 10cqw;
-}
-.draw #opportunity tr {
-  position: relative;
-  align-self: start;
-  padding-top: calc(100% + 12px);
-  display: flex;
-  justify-content: center;
-  align-items: end;
-  gap: 8px;
-}
-.draw #opportunity svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-}
-.draw #opportunity th { line-height: 1.2; padding-bottom: .18em }
+.draw :is(#retention, #opportunity) tr { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px }
+.draw :is(#retention, #opportunity) th { line-height: 1.15; min-height: 2.3em; align-self: center }
+.draw :is(#retention, #opportunity) td { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px }
 .draw #collaboration tbody { display: flex; justify-content: center; flex-wrap: wrap; align-content: space-evenly; row-gap: 10px }
 .draw #collaboration tr {
   flex: 0 0 33.33%;
@@ -444,25 +420,26 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .draw #collaboration .india td::before { background: #204cf6 }
 
 .ending {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 5vw;
-  padding-block: clamp(84px, 9vw, 160px);
+  text-align: center;
+  padding-block: clamp(72px, 7vw, 120px);
 }
-.ending h2 { font-size: clamp(32px, 3.25vw, 52px); max-width: 26ch }
-.ending .more { margin: 20px 1em 0 0; font-size: 21px }
-.flowers { display: flex; align-items: center; justify-content: space-between }
+.ending h2 { font-size: clamp(32px, 3.25vw, 52px); max-width: 26ch; margin-inline: auto }
+.ending-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(16px, 2vw, 32px); margin-top: 20px }
+.ending .more { font-size: 21px }
+.flowers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 540px;
+  margin: 0 auto clamp(32px, 3vw, 48px);
+}
 .flowers img { width: 18% }
 
 @media (max-width: 760px) {
-  .insight, .ending { grid-template-columns: minmax(0, 1fr); gap: 36px }
-  .insight { padding: 40px 0 }
+  .insight { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 40px 0 }
   #insights h2, .insight h3 { font-size: clamp(31px, 9vw, 44px) }
   .copy .insight-links { margin-bottom: 14px }
   .chart { padding: 20px; min-height: 300px }
-  .ending { padding-block: 72px }
-  .flowers { max-width: 440px }
 }
 @media (max-width: 700px) {
   .purpose { --nav-height: 114px }
@@ -471,7 +448,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   figcaption { font-size: 15px }
   .draw figure canvas { max-width: 390px }
   .chart table { font-size: 14px }
-  .ending .more { margin-right: .65em; font-size: 19px }
+  .ending .more { font-size: 19px }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 500px) {
   .draw .cover { min-height: max(420px,100svh - var(--nav-height)) }

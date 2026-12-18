@@ -609,34 +609,26 @@ function countryGraph(cell, row) {
   };
 }
 
-// One dot per percentage point. Round caps turn zero-length segments into
-// dots. Order the retention dots bottom up so the top ones disappear first.
-function dotPath(columns, bottomUp) {
-  return Array.from({length: 100}, (_, i) => {
-    const row = Math.floor(i / columns);
-    const y = bottomUp ? 100 / columns - row - .5 : row + .5;
-    return `M${i % columns + .5} ${y}h0`;
-  });
-}
-const columnPath = dotPath(4, true);
-const gridPath = dotPath(10, false);
+// Each round-capped segment marks one percentage point, ordered bottom up.
+const columnPath = Array.from({length: 100}, (_, i) =>
+  `M${i % 4 + .5} ${24.5 - Math.floor(i / 4)}h0`
+);
 
 function percentageChart(cell) {
   const value = parseInt(cell.textContent, 10);
   const retention = !!cell.closest('#retention');
-  const dots = retention ? columnPath : gridPath;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', retention ? '0 0 4 25' : '0 0 10 10');
+  svg.setAttribute('viewBox', '0 0 4 25');
   svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = '<path/><path/>';
-  svg.firstElementChild.setAttribute('d', dots.join(''));
+  svg.firstElementChild.setAttribute('d', columnPath.join(''));
   cell.prepend(svg);
   let previous;
   return function draw(progress) {
     const count = Math.round(mix(retention ? 100 : 0, value, smooth((progress - .25) / .75)));
     if (count === previous) return;
     previous = count;
-    svg.lastElementChild.setAttribute('d', dots.slice(0, count).join(''));
+    svg.lastElementChild.setAttribute('d', columnPath.slice(0, count).join(''));
   };
 }
 
