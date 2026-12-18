@@ -209,7 +209,7 @@ footer {
 .footer-wordmark img { width: .95em; filter: invert(1) }
 footer .signup { margin-top: 8px }
 footer button { font: inherit; font-feature-settings: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
-.signup { color: var(--night); background: var(--paper); padding: 14px 22px }
+.signup { color: var(--night); background: var(--paper); padding: 10px 16px }
 .signup:hover { background: #204cf6; color: white }
 #newsletter {
   width: min(480px, 94vw);

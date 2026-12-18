@@ -609,34 +609,31 @@ function countryGraph(cell, row) {
   };
 }
 
-// Each position is one percentage point. Fill columns from the bottom and
-// sweep the concentric rings counterclockwise from twelve o'clock.
-const columnDots = Array.from({length: 100}, (_, i) => [i % 4 + .5, 24.5 - Math.floor(i / 4)]);
-const radialDots = [7, 13, 20, 27, 33].flatMap((count, ring) =>
-  Array.from({length: count}, (_, i) => ({angle: (i + .5) * 2 * Math.PI / count, r: ring + 1}))
-).sort((a, b) => a.angle - b.angle).map(({angle, r}) => [-r * Math.sin(angle), -r * Math.cos(angle)]);
-
-// Round caps turn each zero-length segment into a dot. Share the geometry
-// across countries and update a single path only when the count changes.
-function dotPath(points) {
-  return points.map(([x, y]) => `M${x.toFixed(2)} ${y.toFixed(2)}h0`);
+// One dot per percentage point. Round caps turn zero-length segments into
+// dots. Order the retention dots bottom up so the top ones disappear first.
+function dotPath(columns, bottomUp) {
+  return Array.from({length: 100}, (_, i) => {
+    const row = Math.floor(i / columns);
+    const y = bottomUp ? 100 / columns - row - .5 : row + .5;
+    return `M${i % columns + .5} ${y}h0`;
+  });
 }
-const columnPath = dotPath(columnDots);
-const radialPath = dotPath(radialDots);
+const columnPath = dotPath(4, true);
+const gridPath = dotPath(10, false);
 
-function percentageChart(cell, row) {
+function percentageChart(cell) {
   const value = parseInt(cell.textContent, 10);
-  const radial = !!cell.closest('#opportunity');
-  const dots = radial ? radialPath : columnPath;
+  const retention = !!cell.closest('#retention');
+  const dots = retention ? columnPath : gridPath;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', radial ? '-5.5 -5.5 11 11' : '0 0 4 25');
+  svg.setAttribute('viewBox', retention ? '0 0 4 25' : '0 0 10 10');
   svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = '<path/><path/>';
   svg.firstElementChild.setAttribute('d', dots.join(''));
   cell.prepend(svg);
   let previous;
   return function draw(progress) {
-    const count = Math.round(value * smooth((progress - row * .06) / .75));
+    const count = Math.round(mix(retention ? 100 : 0, value, smooth((progress - .25) / .75)));
     if (count === previous) return;
     previous = count;
     svg.lastElementChild.setAttribute('d', dots.slice(0, count).join(''));
@@ -644,9 +641,7 @@ function percentageChart(cell, row) {
 }
 
 const charts = [...story.querySelectorAll('table')];
-const colors = { US: '#e64b42', China: '#d99400', Israel: '#934fcd', 'South Korea': '#168454', India: '#205fed' };
 const chartDrawers = charts.map(table => {
-  for (const row of table.rows) row.style.setProperty('--country', colors[row.cells[0].textContent]);
   const drawCell = table.closest('#collaboration') ? countryGraph : percentageChart;
   return [...table.querySelectorAll('td')].map(drawCell);
 });
