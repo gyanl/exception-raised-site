@@ -4,10 +4,9 @@ const story = document.querySelector('.story');
 const firstDot = document.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
-const fadeNetwork = matchMedia('(max-width: 700px), (pointer: coarse)');
 const researchers = document.querySelector('#researchers');
 const researcherStage = researchers.querySelector('.researcher-stage');
-const mask = researchers.querySelector('.researcher-mask');
+const circle = researcherStage.querySelector('.researcher-circle');
 const researcherView = researchers.querySelector('.researcher-view');
 const network = researcherView.querySelector('canvas');
 const label = researcherView.querySelector('.researcher-label');
@@ -256,29 +255,17 @@ function sharePitch(w, h, growth) {
 }
 
 let lastGrowth;
-function networkProgress(distance) {
-  if (still.matches) return 1;
-  if (!fadeNetwork.matches) return smooth((distance - .06) / .8);
-  researcherStage.classList.toggle('is-pinned', distance >= 0);
-  // Separate forward and reverse thresholds prevent a flicker on small swipes.
-  if (distance >= .16) return 1;
-  if (distance <= .05) return 0;
-  return researcherStage.classList.contains('is-open') ? 1 : 0;
-}
-
 function revealResearchers(growth) {
   if (growth === lastGrowth) return;
   lastGrowth = growth;
-  researchers.inert = growth < 1;
-  researcherStage.classList.toggle('is-open', fadeNetwork.matches && growth === 1);
-  if (still.matches || fadeNetwork.matches || !growth) {
-    mask.style.transform = researcherView.style.transform = '';
-    return;
-  }
-  // On desktop the inverse transform keeps the graph fixed inside the circle.
-  const scale = mix(page.dotRatio, 1, growth);
-  mask.style.transform = `scale(${scale})`;
-  researcherView.style.transform = `scale(${1 / scale})`;
+  const scale = growth ? mix(page.dotRatio, 1, growth) : 0;
+  circle.style.transform = `scale(${scale})`;
+
+  // The fade runs on its own after the circle fills the viewport. A small
+  // buffer on the way back keeps tiny changes in scroll from restarting it.
+  const open = growth === 1 || (growth > .96 && researchers.classList.contains('is-open'));
+  researchers.classList.toggle('is-open', open);
+  if (researchers.inert === open) researchers.inert = !open;
 }
 
 let lastShare;
@@ -628,7 +615,6 @@ let page;
 // Measure layout separately from scrolling. The pinned panel is 100svh,
 // independent of mobile toolbar movement. The backdrop covers 100lvh.
 function measurePage() {
-  document.body.classList.toggle('fade-network', fadeNetwork.matches);
   const top = element => element.getBoundingClientRect().top + scrollY;
   const panel = output.firstElementChild.getBoundingClientRect();
   const dots = outputCanvas.getBoundingClientRect();
@@ -643,7 +629,7 @@ function measurePage() {
   page = {
     height, visible: Math.max(height, stageHeight), dpr: devicePixelRatio,
     talent: top(talent), output: top(output), outputEnd: top(output) + output.offsetHeight,
-    network: top(researchers),
+    network: top(researchers), handoff: researchers.offsetHeight - stageHeight,
     end: top(researchers) + researchers.offsetHeight, flowers: top(flowers),
     field: scaleCanvas.getBoundingClientRect(),
     dotRatio: dotRadius / radius,
@@ -654,10 +640,8 @@ function measurePage() {
   };
   measureIntro();
   researcherStage.style.setProperty('--inset', `${panel.left}px`);
-  researcherStage.style.setProperty('--stage-width', `${width}px`);
-  researcherStage.style.setProperty('--origin-y', `${y}px`);
-  researcherStage.style.setProperty('--mask-radius', `${radius}px`);
-  researcherStage.style.setProperty('--dot-ratio', page.dotRatio);
+  circle.style.setProperty('--origin-y', `${y}px`);
+  circle.style.setProperty('--diameter', `${2 * radius}px`);
   lastShare = lastGrowth = undefined;
   requestDraw();
 }
@@ -680,15 +664,17 @@ function render() {
     drawTalent(still.matches ? 1 : clamp((y - page.talent) / (page.output - page.talent - height)));
   }
 
-  const growth = networkProgress((y - page.network) / height);
+  const travel = (y - page.network) / Math.max(1, page.handoff);
+  const growth = still.matches ? 1 : smooth((travel - .04) / .62);
   if (y + visible >= page.output && y < page.outputEnd) {
     const progress = still.matches ? 1 : clamp((y - page.output) / (page.network - page.output));
-    const fade = still.matches || fadeNetwork.matches ? 1 : 1 - smooth((growth - .04) / .17);
+    // Clear the outgoing text before the growing circle reaches the lines.
+    const fade = still.matches ? 1 : 1 - smooth((growth - .02) / .15);
     setReveal(output, smooth((progress - .87) / .09) * fade);
     drawShare(Math.min(progress, .85));
   }
   revealResearchers(growth);
-  drawGraph?.(y + visible > page.network && y < page.end, growth === 1);
+  drawGraph?.(y + visible > page.network && y < page.end, !researchers.inert);
   if (y + visible < page.end) return;
 
   page.charts.forEach((chart, i) => {
@@ -721,7 +707,6 @@ window.addEventListener('resize', () => {
   if (page.dpr !== devicePixelRatio) measurePage();
 });
 still.addEventListener('change', measurePage);
-fadeNetwork.addEventListener('change', measurePage);
 document.fonts.ready.then(measurePage);
 fetch('network.json').then(r => r.json()).then(data => {
   drawGraph = researcherGraph(data);

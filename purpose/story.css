@@ -62,7 +62,6 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   .draw #talent { height: 370svh }
   /* Overlap the two panels while the network comes into view. */
   .draw { --handoff: 100svh }
-  .draw.fade-network { --handoff: 60svh }
   .draw #output {
     height: calc(240svh + var(--handoff));
     margin-bottom: calc(-100svh - var(--handoff));
@@ -81,58 +80,35 @@ canvas, figure, .dot-track { display: none; margin: 0 }
     /* Match the outer padding to the row gap so both bands center exactly. */
     padding: 1svh var(--inset);
     gap: 1svh;
+    position: relative;
+    background-color: transparent;
     border-image: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .draw #researchers.is-open .researcher-view {
+    opacity: 1;
+    transition-duration: 240ms;
   }
   /* Reserve room for a two-line heading and caption on short phones. */
   .draw .researcher-plot { max-width: calc(100svh - 240px) }
-  /* Grow a solid circle to the farthest corner. The graph is a separate
-     stationary layer, so its pixels never need scaling or clipping. */
-  .fade-network .researcher-stage::before {
-    content: "";
+  /* Only this solid layer scales. The network stays at its native size. */
+  .researcher-circle {
     position: absolute;
     top: var(--origin-y);
     left: 50%;
     translate: -50% -50%;
-    width: calc(2 * var(--mask-radius));
+    width: var(--diameter);
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--night);
-    visibility: hidden;
-    transform: scale(var(--dot-ratio));
-    transition: transform 280ms ease-in-out 140ms, visibility 0s 420ms;
-  }
-  .fade-network .researcher-view {
-    position: relative;
-    opacity: 0;
-    transition: opacity 140ms ease-out;
-  }
-  .fade-network .researcher-stage.is-open::before {
-    visibility: visible;
-    transform: scale(1);
-    transition: transform 460ms cubic-bezier(.45, 0, .25, 1);
-  }
-  .fade-network .is-open .researcher-view { opacity: 1; transition: opacity 230ms ease-out 460ms }
-  .fade-network .researcher-stage:not(.is-pinned)::before,
-  .fade-network .researcher-stage:not(.is-pinned) .researcher-view { transition: none }
-  .draw:not(.fade-network) .researcher-mask {
-    position: absolute;
-    top: calc(var(--origin-y) - var(--mask-radius));
-    left: calc(50% - var(--mask-radius));
-    height: calc(2 * var(--mask-radius));
-    aspect-ratio: 1;
-    border-radius: 50%;
-    overflow: hidden;
     transform: scale(0);
     will-change: transform;
+    pointer-events: none;
   }
-  .draw:not(.fade-network) #researchers .researcher-view {
-    position: absolute;
-    top: calc(var(--mask-radius) - var(--origin-y));
-    left: calc(50% - var(--stage-width) / 2);
-    width: var(--stage-width);
-    transform-origin: 50% var(--origin-y);
-    will-change: transform;
-  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .draw { --handoff: 60svh }
 }
 @media (max-width: 700px) {
   .draw .scale-view { padding-block: 4svh }
