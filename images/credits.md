@@ -1,6 +1,6 @@
 # Grantee portraits
 
-The homepage and portfolio use the same local photos. Cropping is handled in `style.css`.
+The homepage and Grantees page use the same local photos. Cropping is handled in `style.css`.
 
 | File | Source | Pixels |
 | --- | --- | --- |

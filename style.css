@@ -372,7 +372,7 @@ summary::-webkit-details-marker { display: none }
 details p { margin: 0 0 30px; max-width: 67ch; overflow-wrap: anywhere }
 dt { font-size: 25px }
 dd { margin: .3em 0 1em }
-.portfolio main { max-width: 720px; text-align: center }
+.grantees main { max-width: 720px; text-align: center }
 article { display: grid; justify-items: center; gap: 24px; padding: clamp(36px, 5vw, 80px) 0 }
 article .portrait { width: min(50%, 130px) }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
