@@ -255,44 +255,11 @@ function sharePitch(w, h, growth) {
   return Math.min(135, w / (2 + 10 * span), h / (2 + 8.5 * span));
 }
 
-// Mobile uses the final dot positions from the start. Crossing a threshold
-// fades one ring without resizing or repainting the canvas on every swipe.
-function createShareRings() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.classList.add('share-rings');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', '-6 -5.25 12 10.5');
-  const outline = ({x, y}) =>
-    `<circle cx="${x}" cy="${y}" r=".31" fill="none" stroke="#aaa" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-  let start = 1;
-  const groups = ringSizes.map(([count]) => {
-    const dots = rings.slice(start, start + count);
-    start += count;
-    return `<g>${dots.map(outline).join('')}</g>`;
-  });
-  svg.innerHTML = outline(rings[0]) + groups.join('') +
-    '<g><circle r=".31" fill="currentColor" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></g>';
-  outputCanvas.after(svg);
-  return [...svg.querySelectorAll('g')];
-}
-
-let mobileRings;
-function drawMobileShare(progress) {
-  if (lastShare === progress) return;
-  lastShare = progress;
-  mobileRings.forEach((group, i) => {
-    const threshold = i === ringSizes.length ? .73 : .035 + i * .135;
-    if (progress >= threshold || progress < threshold - .025) {
-      group.classList.toggle('visible', progress >= threshold);
-    }
-  });
-  setReveal(output, progress >= .86 ? 1 : 0);
-}
-
 let lastGrowth;
 function networkProgress(distance) {
   if (still.matches) return 1;
   if (!fadeNetwork.matches) return smooth((distance - .06) / .8);
+  researcherStage.classList.toggle('is-pinned', distance >= 0);
   // Separate forward and reverse thresholds prevent a flicker on small swipes.
   if (distance >= .16) return 1;
   if (distance <= .05) return 0;
@@ -661,7 +628,6 @@ let page;
 // Measure layout separately from scrolling. The pinned panel is 100svh,
 // independent of mobile toolbar movement. The backdrop covers 100lvh.
 function measurePage() {
-  if (fadeNetwork.matches && !still.matches) mobileRings ??= createShareRings();
   document.body.classList.toggle('fade-network', fadeNetwork.matches);
   const top = element => element.getBoundingClientRect().top + scrollY;
   const panel = output.firstElementChild.getBoundingClientRect();
@@ -671,13 +637,16 @@ function measurePage() {
   const stageHeight = researcherStage.offsetHeight;
   const y = dots.top - panel.top + dots.height / 2;
   const radius = Math.ceil(Math.hypot(width / 2, Math.max(y, stageHeight - y))) + 1;
+  // Include the outline in the starting radius, just as drawShare does.
+  const pitch = sharePitch(outputCanvas.clientWidth, outputCanvas.clientHeight, 1);
+  const dotRadius = .31 * pitch + Math.max(1, pitch * .034) / 2;
   page = {
     height, visible: Math.max(height, stageHeight), dpr: devicePixelRatio,
     talent: top(talent), output: top(output), outputEnd: top(output) + output.offsetHeight,
     network: top(researchers),
     end: top(researchers) + researchers.offsetHeight, flowers: top(flowers),
     field: scaleCanvas.getBoundingClientRect(),
-    dotRatio: sharePitch(dots.width, dots.height, 1) * .31 / radius,
+    dotRatio: dotRadius / radius,
     plotSize: network.clientWidth,
     charts: charts.map(table => ({
       top: top(table), travel: Math.min(height * .42, table.offsetHeight * .85)
@@ -688,6 +657,7 @@ function measurePage() {
   researcherStage.style.setProperty('--stage-width', `${width}px`);
   researcherStage.style.setProperty('--origin-y', `${y}px`);
   researcherStage.style.setProperty('--mask-radius', `${radius}px`);
+  researcherStage.style.setProperty('--dot-ratio', page.dotRatio);
   lastShare = lastGrowth = undefined;
   requestDraw();
 }
@@ -713,13 +683,9 @@ function render() {
   const growth = networkProgress((y - page.network) / height);
   if (y + visible >= page.output && y < page.outputEnd) {
     const progress = still.matches ? 1 : clamp((y - page.output) / (page.network - page.output));
-    if (fadeNetwork.matches && !still.matches) {
-      drawMobileShare(progress);
-    } else {
-      const fade = still.matches ? 1 : 1 - smooth((growth - .04) / .17);
-      setReveal(output, smooth((progress - .87) / .09) * fade);
-      drawShare(progress);
-    }
+    const fade = still.matches || fadeNetwork.matches ? 1 : 1 - smooth((growth - .04) / .17);
+    setReveal(output, smooth((progress - .87) / .09) * fade);
+    drawShare(Math.min(progress, .85));
   }
   revealResearchers(growth);
   drawGraph?.(y + visible > page.network && y < page.end, growth === 1);
