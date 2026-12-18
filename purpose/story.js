@@ -300,9 +300,6 @@ function render() {
   if (!still.matches && Math.abs(bend - pointer) > .001) requestDraw();
   drawCover();
   drawTalent();
-  const box = story.getBoundingClientRect();
-  const read = still.matches ? 1 : clamp((innerHeight * .65 - box.top) / box.height);
-  story.style.setProperty('--read', read * 100 + '%');
   chapters.forEach((section, i) => {
     const bounds = section.getBoundingClientRect();
     if (bounds.top > innerHeight || bounds.bottom < 0) return;

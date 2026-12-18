@@ -31,7 +31,8 @@
   --heading: "Timeless Serif", Georgia, serif;
   --paper: #fcfbf7;
   --ink: #161615;
-  --rule: #cecdc8;
+  --night: #181817;
+  --radius: 9px;
   --body: "Readex Pro", Arial, sans-serif;
   --gutter: clamp(20px, 3.3vw, 72px);
   scroll-behavior: smooth;
@@ -63,13 +64,17 @@ header, footer, nav, .brand, .contact, .explore {
   font: 400 17px/1.2 var(--body);
   letter-spacing: -.023em;
 }
-header { padding: 26px 0; border-bottom: 1px solid var(--rule) }
+header { padding: 26px 0 }
 header a, footer a, .explore { text-decoration: none }
 .brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--heading); letter-spacing: -.035em; word-spacing: .025em }
 .brand img { width: 32px; transition: transform .5s }
 .brand:hover img { transform: rotate(72deg) }
 nav { gap: clamp(20px, 2.6vw, 50px) }
 nav a { position: relative; isolation: isolate }
+nav a[aria-current]::before, .signup, #grantees img, .portfolio article img {
+  border-radius: var(--radius);
+  corner-shape: squircle;
+}
 nav a[aria-current] { color: white }
 nav a[aria-current]::before {
   content: "";
@@ -99,13 +104,21 @@ nav a[aria-current]::before {
 .back::before { --icon: url("icons/arrow-left.svg"); margin-right: .3em }
 summary::after { --icon: url("icons/plus.svg") }
 details[open] summary::after { --icon: url("icons/minus.svg") }
-footer { padding: 32px 0 44px; border-top: 1px solid var(--ink); gap: 6px; font-size: 16px }
+/* Extend each band to the viewport edges while retaining the content grid. */
+.dark, footer, .portfolio article:nth-of-type(even) {
+  color: var(--paper);
+  background-color: var(--night);
+  border-image: linear-gradient(var(--night), var(--night)) fill 0 / / 0 100vw;
+}
+.dark a:hover, footer address a:hover { color: #a9c4ff }
+
+footer { padding: clamp(42px, 5vw, 76px) 0; gap: 6px; font-size: 16px }
 footer address { display: grid; gap: 8px; margin-right: auto; font-style: normal }
-footer address span { font-size: 15px; color: #565550 }
+footer address span { font-size: 15px; color: #c3c2bb }
 .socials { display: flex; gap: 3px; margin-right: 24px }
 footer button { font: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
-.signup { color: white; background: var(--ink); border-radius: 0; padding: 14px 22px }
-.signup:hover { background: #204cf6 }
+.signup { color: var(--ink); background: var(--paper); padding: 14px 22px }
+.signup:hover { background: #204cf6; color: white }
 #newsletter {
   width: min(480px, 94vw);
   padding: 0 0 24px;
@@ -132,7 +145,7 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
   #newsletter iframe { height: 375px }
 }
 .social { width: 44px; height: 44px; display: grid; place-items: center }
-.social img { width: 26px; transition: transform .2s }
+.social img { filter: invert(1); width: 26px; transition: transform .2s }
 .social img[alt="Substack"] { width: 19px }
 .social:hover img { transform: translateY(-3px) }
 
@@ -195,23 +208,21 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
   .strand:hover path { stroke: #204cf6; stroke-width: 2.5 }
   .strand:hover svg { z-index: 1 }
 }
-.explore { margin-top: clamp(30px, 5vh, 64px); gap: 8px; font-size: 19px; border-bottom: 1px solid; padding-bottom: 3px }
+.explore { margin-top: clamp(30px, 5vh, 64px); gap: 8px; font-size: 19px; text-decoration: underline; padding-bottom: 3px }
 .explore:hover::after { transform: translateY(3px) }
 
-#approach { border-top: 1px solid; padding-top: 70px; text-align: center }
+#approach { padding-block: clamp(68px, 7vw, 120px); text-align: center }
 #approach h2, #grantees h2 { font-size: clamp(40px, 4.2vw, 78px) }
 .notes, #approach ol, .process ul { margin: 0; list-style: none; padding: 0 }
 .notes { display: flex; justify-content: center; gap: 18px; margin-top: 22px }
 .notes li + li::before { content: '·'; margin-right: 18px }
-#approach ol, .process ul { display: grid; grid-template-columns: repeat(4, 1fr); margin: 55px 0; border-block: 1px solid var(--rule) }
-#approach ol { text-align: left; padding-block: 35px }
-#approach ol li { padding: 0 2.1vw; border-left: 1px solid var(--rule) }
-#approach ol li:first-child { border-left: 0 }
+#approach ol, .process ul { display: grid; grid-template-columns: repeat(4, 1fr) }
+#approach ol { text-align: left; margin-top: clamp(54px, 6vw, 94px); gap: 4vw }
 #approach img { width: 68px; margin-bottom: 36px }
-#approach p { font-size: 17px; max-width: 35ch }
+#approach p { color: #d9d8d2; font-size: 17px; max-width: 35ch }
 .more { font: 22px var(--body) }
 
-#grantees { padding: 12px 0 clamp(48px, 7vw, 112px) }
+#grantees { padding-block: clamp(56px, 7vw, 112px) }
 #grantees h2 { text-align: center }
 #grantees ul {
   display: grid;
@@ -221,7 +232,6 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
   padding: 0;
   list-style: none;
 }
-#grantees li { border-top: 1px solid var(--rule) }
 #grantees a {
   display: flex;
   align-items: center;
@@ -257,24 +267,29 @@ main > img { width: 76px; margin: 0 auto 26px }
 .process ul { margin: 0; padding: 32px 0; gap: 36px 12px; text-align: center; font: 17px/1.2 var(--body) }
 .process li img { width: 58px; margin: 0 auto 13px; transition: transform .4s }
 .process li:hover img { transform: rotate(36deg) }
-details { border-top: 1px solid var(--rule) }
-details:last-of-type { border-bottom: 1px solid var(--rule) }
+.process .dark, .grants .dark {
+  margin-block: clamp(52px, 6vw, 96px);
+  padding-block: clamp(54px, 6vw, 96px);
+}
+.dark > h2:first-child { margin-top: 0 }
+.dark + h2 { margin-top: 0 }
+summary:hover { color: #204cf6 }
 summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: clamp(21px, 2vw, 27px); padding: 22px 0; gap: 24px; list-style: none }
 summary::-webkit-details-marker { display: none }
 details p { margin: 0 0 30px; max-width: 67ch; overflow-wrap: anywhere }
 dt { font-size: 25px }
 dd { margin: .3em 0 1em }
 .portfolio main { max-width: 1340px }
-article { display: grid; grid-template-columns: 1fr 2.15fr 1.55fr; gap: 4vw; align-items: start; padding: 46px 0; border-top: 1px solid var(--rule) }
-article img { width: 100%; aspect-ratio: 1; object-fit: cover }
+article { display: grid; grid-template-columns: 1fr 2.15fr 1.55fr; gap: 4vw; align-items: start; padding: clamp(48px, 5vw, 88px) 0 }
+article img { --radius: 14px; width: 100%; aspect-ratio: 1; object-fit: cover }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { font-size: 17px }
-blockquote { margin: 0; border-left: 1px solid var(--rule); padding-left: 2.5vw }
+blockquote { margin: 0 }
 blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--heading); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
 table { border-collapse: collapse; width: 100%; margin-top: 30px; font-variant-numeric: tabular-nums }
-tr { border-block: 1px solid var(--rule) }
+.data tbody tr:nth-child(even) { background: #f1f0eb }
 th, td { padding: 12px 0; text-align: left; vertical-align: top }
 th { font-weight: 500 }
 .purpose td { text-align: right; font-family: var(--body) }
@@ -282,11 +297,10 @@ th { font-weight: 500 }
 .data table { overflow-wrap: anywhere; font-size: 16px }
 .data th { width: 30%; padding-right: 16px; font-family: var(--body) }
 .data h1 { margin-top: 32px }
-.data tr:target { background: #ffe7ae; scroll-margin-top: 22vh }
+.data tbody tr:target { background: #ffe7ae; scroll-margin-top: 22vh }
 
 @media (max-width: 900px) {
   #approach ol { grid-template-columns: repeat(2, 1fr); row-gap: 45px }
-  #approach ol li:nth-child(odd) { border: none }
   .notes { font-size: 16px; gap: 8px }
   .notes li + li::before { margin-right: 8px }
   article { grid-template-columns: 1fr 2.4fr }
@@ -309,19 +323,17 @@ th { font-weight: 500 }
   .hero h1 { font-size: clamp(31px, 8.9vw, 52px); line-height: 1.06; max-width: 18ch }
   .hero br { display: none }
   .explore { font-size: 17px; margin-top: 36px }
-  #approach { padding-top: 48px }
   .notes { flex-direction: column; gap: 0 }
   .notes li + li::before { content: none }
-  #approach ol { grid-template-columns: 1fr; padding: 0; gap: 0; margin: 32px 0 }
-  #approach ol li { position: relative; border-left: none; padding: 26px 0 26px 72px }
-  #approach ol li + li { border-top: 1px solid var(--rule) }
-  #approach img { width: 50px; position: absolute; left: 0; top: 26px }
+  #approach ol { grid-template-columns: 1fr; gap: 42px; margin-top: 50px }
+  #approach ol li { position: relative; padding-left: 72px }
+  #approach img { width: 50px; position: absolute; left: 0; top: 0 }
   #approach p { margin-top: 8px }
   #approach h3 { font-size: 26px }
   .process ul { grid-template-columns: repeat(2, 1fr); font-size: 16px }
   article { display: block; padding: 36px 0 }
   article img { width: min(100%, 260px); aspect-ratio: auto; margin-bottom: 24px }
-  blockquote { margin-top: 24px; padding-left: 18px }
+  blockquote { margin-top: 24px }
   .data table { font-size: 14px; table-layout: fixed }
 }
 @media (prefers-reduced-motion: reduce) {
