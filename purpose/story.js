@@ -638,5 +638,5 @@ document.fonts.ready.then(requestDraw);
 fetch('network.json').then(r => r.json()).then(data => {
   drawGraph = researcherGraph(data);
   requestDraw();
-}).catch(() => network.closest('figure').hidden = true);
+}).catch(() => network.parentElement.hidden = true);
 requestDraw();
