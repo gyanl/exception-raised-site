@@ -211,7 +211,8 @@ function drawTalent(progress) {
     top += Math.min(block.top, block.y + part.top) / 32;
     bottom += Math.max(block.bottom, block.y + part.bottom) / 32;
   }
-  const pitch = Math.min(w / (right - left + 2), h / (bottom - top + 2), 135 * scale);
+  // Match the first canvas dot to the circle leaving the cover.
+  const pitch = Math.min(w / (right - left + 2), h / (bottom - top + 2), intro.radius * scale / .3);
   const ox = (w - pitch * (left + right)) / 2;
   const oy = (h - pitch * (top + bottom)) / 2;
   // Stamp the tile at native resolution. Scaling it or placing it between

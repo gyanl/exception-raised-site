@@ -1,17 +1,16 @@
 .purpose { --ink: #111; --nav-height: 84px }
 .purpose ::selection { background: #111; color: white }
-.cover { padding-block: 36px; display: grid; justify-items: center; gap: 24px }
+.cover { --dot-size: 64px; padding-block: 36px; display: grid; justify-items: center; gap: 24px }
 .cover h1 {
   max-width: 18ch;
   text-align: center;
   font-size: clamp(min(9vw, 32px), 3.3vw, 68px);
 }
-.cover .explore { margin: 0 }
-canvas, figure, .dot-track { display: none; margin: 0 }
+canvas, figure { display: none; margin: 0 }
 .draw .cover {
   position: relative;
   min-height: calc(100svh - var(--nav-height));
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto 1fr;
 }
 .draw .dot-track {
   display: block;
@@ -20,11 +19,23 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   z-index: 1;
 }
 .first-dot {
-  display: block;
-  width: 81px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  width: var(--dot-size);
   aspect-ratio: 1;
   border-radius: 50%;
   background: linear-gradient(#111 var(--edge, 100%), #eee var(--edge, 100%));
+}
+.first-dot:focus-visible { outline: 2px solid currentColor; outline-offset: 5px }
+.first-dot::after {
+  content: "";
+  width: 52%;
+  aspect-ratio: 1;
+  background: var(--paper);
+  mask: url("../icons/arrow-down.svg") center / contain no-repeat;
+  /* Fade as the leading edge of the dark section crosses the circle. */
+  opacity: clamp(0%, calc((var(--edge, 100%) - 75%) * 4), 100%);
 }
 /* Reserve space for the caption so the dots stay centered as it appears. */
 .scale-view { text-align: center; padding-block: 5svh }
@@ -60,7 +71,7 @@ canvas, figure, .dot-track { display: none; margin: 0 }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   /* Let the dot stick at the canvas center as the dark panel moves past it. */
-  .draw .dot-track { height: calc(81px + 100svh); margin-bottom: -100svh }
+  .draw .dot-track { height: calc(var(--dot-size) + 100svh); margin-bottom: -100svh }
   .first-dot { position: sticky; top: var(--pin) }
   .draw #talent { height: 370svh }
   /* Overlap the two panels while the network comes into view. */
