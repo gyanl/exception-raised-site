@@ -273,22 +273,10 @@ canvas, figure { display: none; margin: 0 }
 }
 figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: balance }
 
-/* Bring back the navigation once the pinned story has scrolled away. */
-.purpose header.pinned {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--paper);
-  border-image: linear-gradient(var(--paper), var(--paper)) fill 0 / / 0 100vw;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .purpose header.pinned { animation: show-nav .2s ease-out }
-  @keyframes show-nav { from { opacity: 0 } }
-}
 #insights {
   display: grid;
   gap: clamp(26px, 4svh, 52px);
-  padding: calc(var(--nav-height) + clamp(56px, 6vw, 100px)) 0 clamp(60px, 7vw, 112px);
+  padding: clamp(56px, 6vw, 100px) 0 clamp(60px, 7vw, 112px);
   text-align: center;
 }
 #insights h2, .insight h3 { font-size: clamp(36px, 4vw, 68px) }
@@ -299,7 +287,6 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   align-items: center;
   gap: 10%;
   padding: clamp(32px, 3vw, 52px) 2%;
-  scroll-margin-top: var(--nav-height);
 }
 .insight-links {
   display: flex;
@@ -329,7 +316,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   font-feature-settings: normal;
 }
 #collaboration { --shape: url("../images/bloom.svg") }
-#retention { --shape: url("../images/aster.svg") }
+#retention { --shape: url("../images/plus.svg") }
 #opportunity { --shape: url("../images/diamond.svg") }
 .copy .insight-links [aria-current]::before {
   content: "";

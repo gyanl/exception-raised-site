@@ -704,7 +704,6 @@ function render() {
   frame = 0;
   const y = scrollY;
   const {height, visible} = page;
-  header.classList.toggle('pinned', y >= page.end - 1);
   if (!still.matches && y < page.talent) {
     drawIntro(page.talent - y);
     return;
