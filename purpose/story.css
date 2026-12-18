@@ -2,51 +2,56 @@
 .purpose ::selection { background: #111; color: white }
 .cover { padding-block: 36px; display: grid; justify-items: start; gap: 32px }
 .cover h1 { font-size: clamp(32px, 3.3vw, 68px) }
-.cover .explore { margin: 0; font-size: clamp(22px, 2vw, 36px) }
-canvas, figure { display: none; margin: 0 }
-.draw .opening { height: calc(123svh - var(--nav-height)) }
+.cover .explore { margin: 0; font-size: clamp(min(5.5vw, 22px), 2vw, 36px) }
+canvas, figure, .first-dot { display: none; margin: 0 }
 .draw .cover {
-  height: calc(100svh - var(--nav-height));
-  position: sticky;
-  top: 0;
-  align-content: space-between;
+  position: relative;
+  min-height: calc(100svh - var(--nav-height));
+  grid-template-rows: auto 1fr auto;
 }
-.draw .cover canvas {
+.draw .first-dot {
   display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  place-self: center;
+  width: 81px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#111 var(--edge, 100%), #eee var(--edge, 100%));
+  z-index: 1;
+  pointer-events: none;
 }
-.cover :is(h1,a) { position: relative; z-index: 1; pointer-events: auto }
-/* The counter and field share a single pinned viewport. */
-#talent { position: relative }
-#talent h2, #output h2 { line-height: 1; letter-spacing: -.06em }
-#talent h2 { font-size: clamp(66px, 8vw, 148px); font-variant-numeric: tabular-nums }
-.scale-heading { display: flex; align-items: center; justify-content: space-between; gap: 5vw }
-.purpose .scale-heading p { margin: 0; font-size: clamp(18px, 1.65vw, 30px); max-width: 36ch }
-.scale-view { padding-block: 6svh }
+/* Reserve space for the caption so the dots stay centered as it appears. */
+.scale-view { text-align: center; padding-block: 5svh }
+.scale-view h2 { font-size: clamp(66px, min(8vw, 14svh), 148px); line-height: 1; letter-spacing: -.06em }
+#talent h2 { font-variant-numeric: tabular-nums }
+.scale-view figure { display: block }
+.purpose .scale-view p {
+  margin: 0 auto 1.2svh;
+  font-size: clamp(17px, min(1.65vw, 3svh), 28px);
+  max-width: 64ch;
+  color: var(--ink);
+}
+.scale-view figcaption { color: var(--copy); text-wrap: balance }
 .draw .scale-view {
   height: 100svh;
   min-height: 500px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 4svh;
+  gap: 3svh;
 }
-.draw #talent figure {
+.draw .scale-view figure {
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: 2svh;
+  gap: 3svh;
   min-height: 0;
 }
-.draw #talent canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
+.draw .scale-view canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   .draw #talent { height: 370svh }
+  .draw #output { height: 240svh }
   .draw .scale-view { position: sticky; top: 0 }
 }
 @media (max-width: 700px) {
-  .scale-heading { align-items: start; flex-direction: column; gap: 16px }
   .draw .scale-view { padding-block: 4svh }
-  .purpose .scale-heading p { font-size: clamp(16px, 4.6vw, 21px) }
+  .purpose .scale-view p { font-size: clamp(16px, 4.6vw, 21px) }
 }
 .dark canvas { filter: invert(1) }
 .purpose .dark ::selection { background: var(--paper); color: var(--night) }
@@ -64,11 +69,9 @@ canvas, figure { display: none; margin: 0 }
 .draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
 .draw figure[hidden] { display: none }
 .draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
-#output canvas { width: 83%; aspect-ratio: 1 }
 #researchers canvas { aspect-ratio: 1 }
 #researchers figcaption { min-height: 2.5em }
 .story h2 { font-size: clamp(36px, 4.5vw, 90px) }
-#output h2 { font-size: clamp(72px, 8vw, 160px) }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
 .more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }
@@ -149,8 +152,7 @@ table { margin: 0; table-layout: fixed }
   .draw figure canvas { max-width: 390px }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 500px) {
-  .draw .opening { height: auto }
-  .draw .cover { position: relative; height: max(520px,100svh - var(--nav-height)) }
+  .draw .cover { min-height: max(420px,100svh - var(--nav-height)) }
   .draw .story section { min-height: auto; padding-block: 72px }
   :root { scroll-behavior: auto }
 }

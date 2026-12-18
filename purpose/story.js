@@ -2,10 +2,9 @@
 // current scroll position so that every transition works in both directions.
 const story = document.querySelector('.story');
 const cover = document.querySelector('.cover');
-const opening = cover.parentElement;
+const firstDot = cover.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
-const narrow = matchMedia('(max-width: 700px)');
 const network = document.querySelector('#researchers canvas');
 const label = network.nextElementSibling;
 const caption = label.textContent;
@@ -17,7 +16,6 @@ function smooth(x) {
 }
 
 let graph, focus = -1, frame = 0;
-let pointer = 0, bend = 0;
 function requestDraw() {
   if (!frame) frame = requestAnimationFrame(render);
 }
@@ -41,55 +39,13 @@ function dot(ctx, x, y, r) {
   ctx.arc(x, y, r, 0, Math.PI * 2);
 }
 
-function drawCover() {
-  const box = cover.getBoundingClientRect();
-  if (box.bottom < 0) return;
-  const {ctx, w, h} = surface(cover.querySelector('canvas'));
-  // Continue folding while the first chapter enters beneath the cover.
-  const t = still.matches ? 0 : clamp(scrollY / (opening.offsetHeight * .78));
-  const fold = smooth(t);
-  const mx = w / 2, my = h * .52;
-  const top = cover.querySelector('h1').offsetHeight + (narrow.matches ? 73 : 92);
-  const span = Math.max(30, my - top);
-  const count = narrow.matches ? 15 : 27;
-  const axis = narrow.matches ? 5 : mx;
-  const center = mx + bend * w * .07 * (1 - fold);
-
-  cover.querySelector('h1').style.opacity = cover.querySelector('a').style.opacity = 1 - smooth(t * 2);
-  ctx.lineWidth = .95;
-  for (let i = 0; i < count; i++) {
-    const u = i * 2 / (count - 1) - 1;
-    const x = mix(mx + (mx - 6) * u, center, fold);
-    const y = span * (1 - fold);
-    const opposite = mix(w - mx - (mx - 6) * u, center, fold);
-    const pinch = (u * u * .45 + .45) * y;
-    const twist = (1 - fold) * (u * .14 + bend * .05) * w;
-    ctx.beginPath();
-    ctx.moveTo(x, my - y);
-    ctx.bezierCurveTo(x, my - pinch, center + twist, my, center, my);
-    ctx.bezierCurveTo(center - twist, my, opposite, my + pinch,
-                      opposite, my + y);
-    ctx.stroke();
-    ctx.beginPath();
-    dot(ctx, x, my - y, 3);
-    dot(ctx, opposite, my + y, 3);
-    ctx.fill();
-  }
-  const length = smooth((t - .2) / .38);
-  ctx.beginPath();
-  ctx.moveTo(center, my);
-  const end = mix(my, h, length);
-  ctx.bezierCurveTo(center, mix(my, end, .65), axis, mix(my, end, .35), mix(center, axis, length), end);
-  ctx.stroke();
-  ctx.beginPath();
-  dot(ctx, center, my, 4);
-  ctx.fill();
-}
-
 // A single person stays at the center of the first hundred. Pull back
 // through successive groups of 100, without changing the unit of measure.
 const talent = document.querySelector('#talent');
 const scaleCanvas = talent.querySelector('canvas');
+const scaleHeading = talent.querySelector('h2');
+const output = document.querySelector('#output');
+const outputCanvas = output.querySelector('canvas');
 const counter = talent.querySelector('h2 span');
 const number = new Intl.NumberFormat('en-US');
 const milestones = [1, 10, 100, 1000, 10000, 50000];
@@ -164,12 +120,50 @@ function layout(w, h) {
   return {w, h, points};
 }
 
+// Carry the opening dot to the first point of the canvas. Split its fill
+// exactly at the section edge, including when scrolling back up.
+function moveFirstDot(top, rect) {
+  const moving = !still.matches && top > 0;
+  firstDot.style.visibility = moving || still.matches ? '' : 'hidden';
+  scaleCanvas.style.visibility = moving ? 'hidden' : '';
+  if (!moving) {
+    scaleHeading.style.opacity = '';
+    firstDot.style.transform = '';
+    firstDot.style.removeProperty('--edge');
+    return;
+  }
+
+  const t = clamp(scrollY / (scrollY + top));
+  const radius = firstDot.offsetWidth / 2;
+  const start = cover.getBoundingClientRect().top + firstDot.offsetTop + radius;
+  const end = rect.top + rect.height / 2;
+  const y = mix(start, end, t) + Math.sin(t * Math.PI) * rect.height * .12;
+  const size = Math.min(1, Math.min(rect.width, rect.height) * .15 / radius);
+  firstDot.style.transform = `translateY(${y - start}px) scale(${size})`;
+  firstDot.style.setProperty('--edge', `${radius + (top - y) / size}px`);
+
+  // Let the dot pass through the space reserved for the incoming text.
+  const clear = y - radius * size - scaleHeading.getBoundingClientRect().bottom;
+  scaleHeading.style.opacity = smooth(clear / Math.min(100, rect.height * .28));
+}
+
+function revealProgress(section, bounds) {
+  const travel = bounds.height - section.firstElementChild.offsetHeight;
+  const progress = still.matches || travel <= 0 ? 1 : clamp(-bounds.top / travel);
+  const reveal = smooth((progress - .87) / .09);
+  const caption = section.querySelector('figcaption');
+  caption.style.opacity = reveal;
+  caption.style.transform = `translateY(${(1 - reveal) * 10}px)`;
+  return progress;
+}
+
 function drawTalent() {
   const bounds = talent.getBoundingClientRect();
+  const rect = scaleCanvas.getBoundingClientRect();
+  moveFirstDot(bounds.top, rect);
   if (bounds.top > innerHeight || bounds.bottom <= 0) return;
   // Work in device pixels so each hundred has identical coverage, including
   // on high-density screens and at fractional browser zoom levels.
-  const rect = scaleCanvas.getBoundingClientRect();
   const scale = devicePixelRatio;
   const w = Math.round(rect.right * scale) - Math.round(rect.left * scale);
   const h = Math.round(rect.bottom * scale) - Math.round(rect.top * scale);
@@ -180,9 +174,8 @@ function drawTalent() {
     field = layout(w, h);
   }
 
-  const travel = bounds.height - talent.firstElementChild.offsetHeight;
-  const progress = still.matches || travel <= 0 ? 1 : clamp(-bounds.top / travel);
-  const stage = clamp(progress / .93) * (milestones.length - 1);
+  const progress = revealProgress(talent, bounds);
+  const stage = clamp(progress / .86) * (milestones.length - 1);
   const i = Math.min(milestones.length - 2, Math.floor(stage));
   const k = smooth((stage - i) / .96);
   const zoom = milestones[i] * Math.pow(milestones[i + 1] / milestones[i], k);
@@ -225,22 +218,39 @@ function drawTalent() {
   ctx.fill();
 }
 
-function drawShare(canvas, progress) {
-  const {ctx, w, h} = surface(canvas);
-  const unit = Math.min(w, h) / 10;
-  ctx.beginPath();
-  for (let i = 0; i < 100; i++) {
-    const col = i % 10, row = Math.floor(i / 10);
-    const arrive = smooth((progress - .018 * col - .015 * row) / .67);
-    const x = w / 2 + (col - 4.5) * unit;
-    const y = h / 2 + (row - 4.5) * unit;
-    dot(ctx, mix(0, x, arrive), mix(h / 2, y, arrive), .31 * unit * arrive);
-  }
+// Reveal a square of 100 rings from the center out, finishing at bottom right.
+const rings = centerOut(10, 10, 1).map(({x, y}) => ({x: x + .5, y: y + .5}));
+rings.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y) || a.y - b.y || a.x - b.x);
+
+function drawShare() {
+  const bounds = output.getBoundingClientRect();
+  if (bounds.top > innerHeight || bounds.bottom < 0) return;
+  const progress = revealProgress(output, bounds);
+  const {ctx, w, h} = surface(outputCanvas);
+  const growth = smooth(progress / .72);
+  // The radius grows with the square root of the number of visible rings.
+  const span = Math.min(10, 2 + 10 * Math.sqrt(growth));
+  const unit = Math.min(135, Math.min(w, h) / span);
+  const spread = smooth(growth / .14);
+  const fill = smooth((progress - .74) / .11);
+  ctx.translate(w / 2, h / 2);
   ctx.strokeStyle = '#aaa';
-  ctx.stroke();
+  ctx.lineWidth = Math.max(1, unit * .034);
   ctx.beginPath();
-  dot(ctx, mix(0, unit / 2, smooth(progress / .67)), mix(h / 2, unit / 2, smooth(progress / .67)), .33 * unit);
-  ctx.fill();
+  rings.forEach(({x, y}, i) => {
+    const size = i === 0 ? 1 : smooth((growth - i / 110) * 10);
+    if (!size) return;
+    const dx = (x - rings[0].x * (1 - spread)) * unit;
+    const dy = (y - rings[0].y * (1 - spread)) * unit;
+    dot(ctx, dx, dy, .31 * unit * size);
+  });
+  ctx.stroke();
+  if (fill) {
+    const last = rings[rings.length - 1];
+    ctx.beginPath();
+    dot(ctx, last.x * unit, last.y * unit, (.31 * unit + ctx.lineWidth / 2) * fill);
+    ctx.fill();
+  }
 }
 
 function drawGraph(progress) {
@@ -325,16 +335,14 @@ function drawCollaborators(progress) {
   });
 }
 
-const tables = chapters.slice(3).map(section => [...section.querySelectorAll('td')].map(cell => ({
+const tables = chapters.slice(2).map(section => [...section.querySelectorAll('td')].map(cell => ({
   cell, fraction: parseInt(cell.textContent, 10) / 100
 })));
 
 function render() {
   frame = 0;
-  bend = still.matches ? 0 : mix(bend, pointer, .14);
-  if (!still.matches && Math.abs(bend - pointer) > .001) requestDraw();
-  drawCover();
   drawTalent();
+  drawShare();
   chapters.forEach((section, i) => {
     const bounds = section.getBoundingClientRect();
     if (bounds.top > innerHeight || bounds.bottom < 0) return;
@@ -342,10 +350,9 @@ function render() {
     const element = canvas || section.querySelector('table');
     const rect = element.getBoundingClientRect();
     const progress = still.matches ? 1 : clamp((innerHeight - rect.top) / Math.min(innerHeight * .42, rect.height * .85));
-    if (i === 0) drawShare(canvas, progress);
-    else if (i === 1) drawGraph(progress);
-    else if (i === 2) drawCollaborators(progress);
-    else tables[i - 3].forEach(({cell, fraction}, row) => {
+    if (i === 0) drawGraph(progress);
+    else if (i === 1) drawCollaborators(progress);
+    else tables[i - 2].forEach(({cell, fraction}, row) => {
       cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
     });
   });
@@ -357,11 +364,6 @@ function render() {
 document.body.classList.add('draw');
 window.addEventListener('scroll', requestDraw, {passive: true});
 window.addEventListener('resize', requestDraw);
-window.addEventListener('pointermove', event => {
-  if (scrollY > innerHeight || still.matches || event.pointerType !== 'mouse') return;
-  pointer = event.clientX / innerWidth * 2 - 1;
-  requestDraw();
-});
 network.addEventListener('pointermove', highlight);
 network.addEventListener('pointerleave', highlight);
 still.addEventListener('change', requestDraw);
