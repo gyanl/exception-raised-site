@@ -31,6 +31,10 @@ canvas, figure, .first-dot { display: none; margin: 0 }
   color: var(--ink);
 }
 .scale-view figcaption { color: var(--copy); text-wrap: balance }
+.draw #output h2, .draw .scale-view figcaption {
+  opacity: var(--reveal, 0);
+  transform: translateY(calc((1 - var(--reveal, 0)) * 10px));
+}
 .draw .scale-view {
   height: 100svh;
   min-height: 500px;
@@ -46,7 +50,17 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 .draw .scale-view canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   .draw #talent { height: 370svh }
-  .draw #output { height: 240svh }
+  /* The final viewport is shared with the incoming researcher network. */
+  .draw #output { height: 340svh; margin-bottom: -100svh }
+  .draw #output .scale-view::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--bleed, 0px);
+    background: var(--night);
+    clip-path: circle(var(--spread, 0px) at var(--origin, center));
+    pointer-events: none;
+  }
+  .draw #researchers { min-height: 100svh }
   .draw .scale-view { position: sticky; top: 0 }
 }
 @media (max-width: 700px) {
@@ -69,7 +83,8 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 .draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
 .draw figure[hidden] { display: none }
 .draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
-#researchers canvas { aspect-ratio: 1; filter: none }
+#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; filter: none }
+#researchers canvas + canvas { pointer-events: none }
 #researchers figcaption { min-height: 2.5em }
 @media (min-width: 701px) {
   #researchers { grid-template-columns: .92fr 1.08fr; gap: 6% }
@@ -118,7 +133,7 @@ table { margin: 0; table-layout: fixed }
 .draw #collaboration th { padding: 0; text-align: center; width: 100%; font-size: clamp(13px, 3.5cqw, 21px) }
 .draw #collaboration td {
   isolation: isolate;
-  width: 26cqw;
+  width: 29cqw;
   aspect-ratio: 1;
   padding: 0;
   display: grid;
@@ -127,6 +142,13 @@ table { margin: 0; table-layout: fixed }
   font-weight: 500;
 }
 .draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--ink); fill: currentColor }
+.draw #collaboration line { stroke-width: 1.2; pointer-events: none }
+@media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
+  .draw #collaboration svg { touch-action: none }
+  .draw #collaboration circle { stroke: transparent; stroke-width: 6; cursor: grab }
+  .draw #collaboration circle:active { cursor: grabbing }
+  .draw #collaboration g:has(circle:is(:hover, :active)) line { stroke-width: 2 }
+}
 .draw #collaboration td::before {
   content: "";
   position: absolute;

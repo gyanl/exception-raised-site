@@ -1,11 +1,12 @@
-// The document keeps normal scrolling. All drawing is derived from the
-// current scroll position so that every transition works in both directions.
+// Scroll position drives the reversible transitions. The force layouts
+// continue only until their nodes settle.
 const story = document.querySelector('.story');
 const cover = document.querySelector('.cover');
 const firstDot = cover.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
-const network = document.querySelector('#researchers canvas');
+const researchers = document.querySelector('#researchers');
+const network = researchers.querySelector('canvas');
 const label = network.nextElementSibling;
 const caption = label.textContent;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -148,17 +149,16 @@ function moveFirstDot(top, rect) {
 }
 
 function revealProgress(section, bounds) {
-  const travel = bounds.height - section.firstElementChild.offsetHeight;
+  const view = section.firstElementChild.getBoundingClientRect();
+  const travel = bounds.height - view.height * (section === output ? 2 : 1);
   const progress = still.matches || travel <= 0 ? 1 : clamp(-bounds.top / travel);
-  const reveal = smooth((progress - .87) / .09);
-  const caption = section.querySelector('figcaption');
-  caption.style.opacity = reveal;
-  caption.style.transform = `translateY(${(1 - reveal) * 10}px)`;
+  section.style.setProperty('--reveal', smooth((progress - .87) / .09));
   return progress;
 }
 
 function drawTalent() {
   const bounds = talent.getBoundingClientRect();
+  if (bounds.bottom <= 0 && firstDot.style.visibility === 'hidden') return;
   const rect = scaleCanvas.getBoundingClientRect();
   moveFirstDot(bounds.top, rect);
   if (bounds.top > innerHeight || bounds.bottom <= 0) return;
@@ -218,20 +218,64 @@ function drawTalent() {
   ctx.fill();
 }
 
-// Reveal a square of 100 rings from the center out, finishing at bottom right.
-const rings = centerOut(10, 10, 1).map(({x, y}) => ({x: x + .5, y: y + .5}));
-rings.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y) || a.y - b.y || a.x - b.x);
+// A complete five-ring hexagon has 91 dots. Distribute the remaining
+// nine along the two outer rings to keep one of exactly 100 at the center.
+const rings = [{x: 0, y: 0}];
+for (const [count, radius] of [[6, 1], [12, 2], [18, 3], [27, 4.15], [36, 5.4]]) {
+  for (let i = 0; i < count; i++) {
+    const side = i * 6 / count;
+    const a = Math.floor(side) * Math.PI / 3;
+    const b = a + Math.PI / 3;
+    const t = side % 1;
+    rings.push({
+      x: radius * mix(Math.cos(a), Math.cos(b), t),
+      y: radius * mix(Math.sin(a), Math.sin(b), t)
+    });
+  }
+}
 
+function sharePitch(w, h, growth) {
+  // Reach the full span just before the outermost hexagon starts to appear.
+  const span = Math.sqrt(clamp(growth / .58));
+  return Math.min(135, w / (2 + 10 * span), h / (2 + 8.5 * span));
+}
+
+// Expand from the center dot to the farthest corner of the pinned viewport.
+function expandDot(t) {
+  const panel = output.firstElementChild;
+  if (!t) {
+    panel.style.removeProperty('--spread');
+    panel.style.removeProperty('--reveal');
+    return;
+  }
+  const view = panel.getBoundingClientRect();
+  panel.style.setProperty('--bleed', `${-view.left}px`);
+  panel.style.setProperty('--reveal', 1 - smooth((t - .04) / .17));
+  if (t === 1) {
+    panel.style.setProperty('--spread', '150vmax');
+    return;
+  }
+  const rect = outputCanvas.getBoundingClientRect();
+  const unit = sharePitch(rect.width, rect.height, 1);
+  const x = rect.left + rect.width / 2;
+  const y = rect.top - view.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, document.documentElement.clientWidth - x), Math.max(y, view.height - y));
+  panel.style.setProperty('--origin', `${x}px ${y}px`);
+  panel.style.setProperty('--spread', `${mix(unit * .31, radius + 1, t)}px`);
+}
+
+let lastShare;
 function drawShare() {
   const bounds = output.getBoundingClientRect();
   if (bounds.top > innerHeight || bounds.bottom < 0) return;
   const progress = revealProgress(output, bounds);
+  // The finished rings stay still underneath the expanding background.
+  const key = [progress, outputCanvas.clientWidth, outputCanvas.clientHeight, devicePixelRatio];
+  if (lastShare && key.every((value, i) => value === lastShare[i])) return;
+  lastShare = key;
   const {ctx, w, h} = surface(outputCanvas);
   const growth = smooth(progress / .72);
-  // The radius grows with the square root of the number of visible rings.
-  const span = Math.min(10, 2 + 10 * Math.sqrt(growth));
-  const unit = Math.min(135, Math.min(w, h) / span);
-  const spread = smooth(growth / .14);
+  const unit = sharePitch(w, h, growth);
   const fill = smooth((progress - .74) / .11);
   ctx.translate(w / 2, h / 2);
   ctx.strokeStyle = '#aaa';
@@ -240,17 +284,27 @@ function drawShare() {
   rings.forEach(({x, y}, i) => {
     const size = i === 0 ? 1 : smooth((growth - i / 110) * 10);
     if (!size) return;
-    const dx = (x - rings[0].x * (1 - spread)) * unit;
-    const dy = (y - rings[0].y * (1 - spread)) * unit;
-    dot(ctx, dx, dy, .31 * unit * size);
+    dot(ctx, x * unit, y * unit, .31 * unit * size);
   });
   ctx.stroke();
   if (fill) {
-    const last = rings[rings.length - 1];
     ctx.beginPath();
-    dot(ctx, last.x * unit, last.y * unit, (.31 * unit + ctx.lineWidth / 2) * fill);
+    dot(ctx, 0, 0, (.31 * unit + ctx.lineWidth / 2) * fill);
     ctx.fill();
   }
+}
+
+// Use the same short-range repulsion for the researcher network and the
+// smaller country graphs. Increase separation when dots start to crowd.
+function repel(a, b, range, spacing) {
+  const dx = a.x - b.x, dy = a.y - b.y;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  if (d >= range || !d) return;
+  const push = (.045 * (range - d) + .5 * Math.max(0, spacing - d)) / d;
+  a.vx += dx * push;
+  a.vy += dy * push;
+  b.vx -= dx * push;
+  b.vy -= dy * push;
 }
 
 // Simulate in a fixed coordinate space so resizing doesn't restart the layout.
@@ -264,7 +318,13 @@ function researcherGraph(data) {
     b.links.push(a);
     return [a, b];
   });
-  let selected, dragged, scale;
+  // Keep the full network on its own canvas. Hover only repaints the
+  // selected node and its immediate neighbours on a transparent layer.
+  const overlay = network.cloneNode(false);
+  overlay.style.visibility = 'hidden';
+  network.after(overlay);
+  const cells = Array.from({length: 32 * 24}, () => []);
+  let selected, dragged, scale, active, pending, pixelRatio;
   let steps = 140;
 
   function tick() {
@@ -281,27 +341,16 @@ function researcherGraph(data) {
     }
 
     // Only check neighbouring cells for short-range repulsion.
-    const cells = new Map();
+    for (const cell of cells) cell.length = 0;
     for (const a of nodes) {
-      const cell = Math.floor(a.x / 48) + 32 * Math.floor(a.y / 48);
+      const cell = Math.floor(a.x / 48) + 12 + 32 * (Math.floor(a.y / 48) + 12);
       for (let row = -32; row <= 32; row += 32) {
         for (let column = -1; column <= 1; column++) {
-          const others = cells.get(cell + row + column);
-          if (!others) continue;
-          for (const b of others) {
-            const dx = a.x - b.x, dy = a.y - b.y;
-            const d = Math.sqrt(dx * dx + dy * dy);
-            if (d >= 48 || !d) continue;
-            const push = (.045 * (48 - d) + .5 * Math.max(0, 21 - d)) / d;
-            a.vx += dx * push;
-            a.vy += dy * push;
-            b.vx -= dx * push;
-            b.vy -= dy * push;
-          }
+          const others = cells[cell + row + column];
+          for (const b of others) repel(a, b, 48, 21);
         }
       }
-      if (!cells.has(cell)) cells.set(cell, []);
-      cells.get(cell).push(a);
+      cells[cell].push(a);
     }
     for (const node of nodes) {
       if (node === dragged) {
@@ -324,22 +373,25 @@ function researcherGraph(data) {
     if (node === selected) return;
     selected = node;
     network.style.cursor = node && !still.matches ? 'grab' : '';
+    network.style.opacity = node ? '.26' : '';
+    overlay.style.visibility = node ? '' : 'hidden';
     label.textContent = node ? node.name : caption;
-    requestDraw();
+    queueGraph();
   }
 
   function point(event) {
     const rect = network.getBoundingClientRect();
-    return [(event.clientX - rect.left - rect.width / 2) / scale,
-            (event.clientY - rect.top - rect.height / 2) / scale];
+    const zoom = rect.width / 1000;
+    return [(event.clientX - rect.left - rect.width / 2) / zoom,
+            (event.clientY - rect.top - rect.height / 2) / zoom];
   }
 
   function nearest(event) {
     if (!scale) return;
     const [x, y] = point(event);
-    let closest, distance = 15 / scale;
+    let closest, distance = (15 / scale) ** 2;
     for (const node of nodes) {
-      const d = Math.hypot(node.x - x, node.y - y);
+      const d = (node.x - x) ** 2 + (node.y - y) ** 2;
       if (d < distance) { closest = node; distance = d; }
     }
     return closest;
@@ -349,7 +401,7 @@ function researcherGraph(data) {
     if (dragged) {
       place(dragged, ...point(event));
       steps = 80;
-      requestDraw();
+      queueGraph();
     } else if (event.pointerType !== 'touch') select(nearest(event));
   });
   network.addEventListener('pointerleave', event => {
@@ -368,7 +420,7 @@ function researcherGraph(data) {
     dragged = null;
     network.style.cursor = 'grab';
     steps = 100;
-    requestDraw();
+    queueGraph();
   });
   network.addEventListener('pointerup', event => {
     if (event.pointerType !== 'touch') return;
@@ -376,77 +428,161 @@ function researcherGraph(data) {
     select(node === selected ? null : node);
   });
 
-  return function draw(t) {
-    if (t === 0) return;
+  function queueGraph() {
+    if (active && !pending) pending = requestAnimationFrame(paint);
+  }
+
+  function paint() {
+    pending = 0;
+    if (!active) return;
     const iterations = still.matches ? steps : Math.min(steps, 2);
     for (let i = 0; i < iterations; i++) tick();
     steps -= iterations;
-    if (steps) requestDraw();
+    if (steps) queueGraph();
+    const size = Math.min(network.clientWidth, network.clientHeight) / 1000;
+    if (iterations || size !== scale || pixelRatio !== devicePixelRatio) {
+      scale = size;
+      pixelRatio = devicePixelRatio;
+      paintNetwork();
+    }
+    if (!selected) return;
+    const {ctx, w, h} = surface(overlay);
+    ctx.translate(w / 2, h / 2);
+    const radius = 7.5 * scale;
+    ctx.fillStyle = ctx.strokeStyle = '#fcfbf7';
+    ctx.lineWidth = Math.max(1, scale * 2.2);
+    ctx.beginPath();
+    for (const n of selected.links) {
+      ctx.moveTo(selected.x * scale, selected.y * scale);
+      ctx.lineTo(n.x * scale, n.y * scale);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (const n of selected.links) dot(ctx, n.x * scale, n.y * scale, radius);
+    ctx.fill();
+    ctx.beginPath();
+    dot(ctx, selected.x * scale, selected.y * scale, radius * 1.55);
+    ctx.strokeStyle = '#303032';
+    ctx.lineWidth = Math.max(1.5, scale * 4);
+    ctx.stroke();
+    ctx.fill();
+  }
 
+  function paintNetwork() {
     const {ctx, w, h} = surface(network);
-    scale = Math.min(w, h) / 1000 * smooth(t);
     const radius = 7.5 * scale;
     ctx.translate(w / 2, h / 2);
     ctx.lineWidth = Math.max(1, scale * 1.85);
-    ctx.strokeStyle = selected ? '#48484a' : '#878789';
+    ctx.strokeStyle = '#878789';
     ctx.beginPath();
     for (const [a, b] of edges) {
       ctx.moveTo(a.x * scale, a.y * scale);
       ctx.lineTo(b.x * scale, b.y * scale);
     }
     ctx.stroke();
-    ctx.fillStyle = selected ? '#616163' : '#eee';
+    ctx.fillStyle = '#eee';
     ctx.beginPath();
     for (const n of nodes) dot(ctx, n.x * scale, n.y * scale, radius);
     ctx.fill();
-    if (selected) {
-      ctx.fillStyle = ctx.strokeStyle = '#fcfbf7';
-      ctx.lineWidth = Math.max(1, scale * 2.2);
-      ctx.beginPath();
-      for (const n of selected.links) {
-        ctx.moveTo(selected.x * scale, selected.y * scale);
-        ctx.lineTo(n.x * scale, n.y * scale);
-      }
-      ctx.stroke();
-      ctx.beginPath();
-      for (const n of selected.links) dot(ctx, n.x * scale, n.y * scale, radius);
-      ctx.fill();
-      ctx.beginPath();
-      dot(ctx, selected.x * scale, selected.y * scale, radius * 1.55);
-      ctx.strokeStyle = '#303032';
-      ctx.lineWidth = Math.max(1.5, scale * 4);
-      ctx.stroke();
-      ctx.fill();
-    }
+  }
+
+  return function draw(progress) {
+    active = progress > 0;
+    if (!active) return;
+    // Scroll scales the existing pixels without rerunning the simulation.
+    const transform = progress < 1 ? `scale(${smooth(progress)})` : '';
+    network.style.transform = overlay.style.transform = transform;
+    if (steps || network.clientWidth !== Math.round(scale * 1000) || pixelRatio !== devicePixelRatio) queueGraph();
   };
 }
 
-// One ring per researcher, with one connected dot per domestic collaborator.
-// The existing numeric table is the source for both the diagram and its label.
-const hubs = [...document.querySelectorAll('#collaboration td')].map(cell => {
-  const count = Number(cell.textContent);
+// Each country's average is a fixed hub. Only connect the individual
+// collaborators to that hub, since the table doesn't describe other links.
+function countryGraph(cell, row) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '-50 -50 100 100');
   svg.setAttribute('aria-hidden', 'true');
-  const spokes = Array.from({length: count}, (_, i) => {
+  const nodes = Array.from({length: Number(cell.textContent)}, (_, i) => {
     const group = document.createElementNS(svg.namespaceURI, 'g');
-    group.setAttribute('transform', 'rotate(' + (i + .5) * 360 / count + ')');
-    group.innerHTML = '<path d="M0 0V-43" stroke="currentColor"/><circle cy="-43" r="4.2"/>';
+    group.innerHTML = '<line stroke="currentColor"/><circle r="5"/>';
     svg.append(group);
-    return group;
+    const angle = i * 2.4 + row * 1.3;
+    return {
+      group, line: group.firstElementChild, circle: group.lastElementChild,
+      x: Math.cos(angle) * 24, y: Math.sin(angle) * 24, vx: 0, vy: 0,
+      rest: 34 + 5 * Math.sin(4 * i + row)
+    };
   });
   cell.prepend(svg);
-  return spokes;
-});
+  let dragged, previous, steps = 100;
 
-function drawCollaborators(progress) {
-  hubs.forEach((spokes, row) => {
-    spokes.forEach((group, i) => {
-      const grow = smooth((progress - row * .055 - i * .022) / .57);
-      group.style.scale = grow;
-    });
+  function place(node, x, y) {
+    const d = Math.hypot(x, y);
+    if (!d) return;
+    const factor = Math.min(44, Math.max(29, d)) / d;
+    node.x = x * factor;
+    node.y = y * factor;
+  }
+
+  function tick() {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = 0; j < i; j++) repel(nodes[i], nodes[j], 42, 16);
+    }
+    for (const node of nodes) {
+      if (node === dragged) {
+        node.vx = node.vy = 0;
+        continue;
+      }
+      const spring = .18 * (node.rest / Math.hypot(node.x, node.y) - 1);
+      node.vx = (node.vx + node.x * spring) * .74;
+      node.vy = (node.vy + node.y * spring) * .74;
+      place(node, node.x + node.vx, node.y + node.vy);
+    }
+  }
+
+  svg.addEventListener('pointerdown', event => {
+    if (still.matches || event.button || dragged) return;
+    dragged = nodes.find(node => node.circle === event.target);
+    if (dragged) dragged.circle.setPointerCapture(event.pointerId);
   });
+  svg.addEventListener('pointermove', event => {
+    if (!dragged?.circle.hasPointerCapture(event.pointerId)) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(dragged.group.getScreenCTM().inverse());
+    place(dragged, point.x, point.y);
+    steps = 80;
+    requestDraw();
+  });
+  svg.addEventListener('lostpointercapture', () => {
+    if (!dragged) return;
+    dragged = null;
+    steps = 100;
+    requestDraw();
+  });
+
+  return function draw(progress) {
+    const t = smooth((progress - row * .06) / .73);
+    if (t === previous && (!steps || t <= .55)) return;
+    previous = t;
+    svg.style.visibility = t ? '' : 'hidden';
+    if (!t) return;
+    // Start the simulation as the dots clear the central label.
+    if (t > .55 && steps) {
+      const iterations = still.matches ? steps : Math.min(steps, 2);
+      for (let i = 0; i < iterations; i++) tick();
+      steps -= iterations;
+      if (steps) requestDraw();
+    }
+    nodes.forEach(({group, circle, line, x, y}, i) => {
+      group.setAttribute('transform', 'scale(' + smooth((t - i * .025) / .77) + ')');
+      line.setAttribute('x2', x);
+      line.setAttribute('y2', y);
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+    });
+  };
 }
+
+const countries = [...document.querySelectorAll('#collaboration td')].map(countryGraph);
 
 const tables = chapters.slice(2).map(section => [...section.querySelectorAll('td')].map(cell => ({
   cell, fraction: parseInt(cell.textContent, 10) / 100
@@ -456,15 +592,21 @@ function render() {
   frame = 0;
   drawTalent();
   drawShare();
+  const bounds = researchers.getBoundingClientRect();
+  const t = still.matches ? 1 : clamp(1 - bounds.top / output.firstElementChild.offsetHeight);
+  expandDot(still.matches ? 0 : smooth((t - .06) / .62));
+  const appear = smooth((t - .68) / .28);
+  researchers.style.opacity = appear;
+  researchers.style.visibility = appear ? '' : 'hidden';
+  drawGraph?.(bounds.bottom > 0 && bounds.top < innerHeight ? appear : 0);
+
   chapters.forEach((section, i) => {
+    if (i === 0) return;
     const bounds = section.getBoundingClientRect();
     if (bounds.top > innerHeight || bounds.bottom < 0) return;
-    const canvas = section.querySelector('canvas');
-    const element = canvas || section.querySelector('table');
-    const rect = element.getBoundingClientRect();
+    const rect = section.querySelector('table').getBoundingClientRect();
     const progress = still.matches ? 1 : clamp((innerHeight - rect.top) / Math.min(innerHeight * .42, rect.height * .85));
-    if (i === 0) drawGraph?.(progress);
-    else if (i === 1) drawCollaborators(progress);
+    if (i === 1) countries.forEach(draw => draw(progress));
     else tables[i - 2].forEach(({cell, fraction}, row) => {
       cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
     });
