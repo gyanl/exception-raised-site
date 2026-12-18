@@ -38,7 +38,7 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   margin: 0 auto 1.2svh;
   max-width: 48ch;
 }
-.draw #output h2, .draw .scale-view figcaption {
+.draw #talent figcaption {
   opacity: var(--reveal, 0);
   transform: translateY(calc((1 - var(--reveal, 0)) * 10px));
 }
@@ -115,6 +115,9 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   .native-scroll #output :is(h2, figcaption) {
     animation-name: exit-share;
     animation-range: var(--exit-range);
+  }
+  .draw:not(.native-scroll) #output :is(h2, figcaption) {
+    opacity: var(--reveal, 1);
   }
   @keyframes expand-dot {
     from { transform: scale(var(--dot-ratio)) }

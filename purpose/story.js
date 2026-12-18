@@ -234,7 +234,7 @@ function drawTalent(progress) {
 
 // A complete five-ring hexagon has 91 dots. Distribute the remaining
 // nine along the two outer rings to keep one of exactly 100 at the center.
-const rings = [{x: 0, y: 0}];
+const rings = [];
 const ringSizes = [[6, 1], [12, 2], [18, 3], [27, 4.15], [36, 5.4]];
 for (const [count, radius] of ringSizes) {
   for (let i = 0; i < count; i++) {
@@ -274,29 +274,25 @@ function revealResearchers(growth) {
 }
 
 let lastShare;
-function drawShare(progress) {
+function drawShare(growth) {
   // The finished rings stay still underneath the expanding background.
-  if (lastShare === progress) return;
-  lastShare = progress;
+  if (lastShare === growth) return;
+  lastShare = growth;
   const {ctx, w, h} = surface(outputCanvas);
-  const growth = smooth(progress / .72);
   const unit = sharePitch(w, h, growth);
-  const fill = smooth((progress - .74) / .11);
   ctx.translate(w / 2, h / 2);
   ctx.strokeStyle = '#aaa';
   ctx.lineWidth = Math.max(1, unit * .034);
   ctx.beginPath();
+  dot(ctx, 0, 0, .31 * unit + ctx.lineWidth / 2);
+  ctx.fill();
+  ctx.beginPath();
   rings.forEach(({x, y}, i) => {
-    const size = i === 0 ? 1 : smooth((growth - i / 110) * 10);
+    const size = smooth((growth - (i + 1) / 110) * 10);
     if (!size) return;
     dot(ctx, x * unit, y * unit, .31 * unit * size);
   });
   ctx.stroke();
-  if (fill) {
-    ctx.beginPath();
-    dot(ctx, 0, 0, (.31 * unit + ctx.lineWidth / 2) * fill);
-    ctx.fill();
-  }
 }
 
 // Use the same short-range repulsion for the researcher network and the
@@ -681,10 +677,9 @@ function render() {
   const growth = still.matches ? 1 : smooth((y - page.expandStart) / page.expandTravel);
   if (y + visible >= page.output && y < page.outputEnd) {
     const progress = still.matches ? 1 : clamp((y - page.output) / (page.network - page.output));
-    // Clear the outgoing text before the growing circle reaches the lines.
-    const fade = still.matches || nativeScroll ? 1 : 1 - smooth((growth - .02) / .15);
-    setReveal(output, smooth((progress - .87) / .09) * fade);
-    drawShare(Math.min(progress, .85));
+    // Keep the text visible until the next section starts expanding.
+    if (!nativeScroll) setReveal(output, still.matches ? 1 : 1 - smooth((growth - .02) / .15));
+    drawShare(smooth(progress / .72));
   }
   revealResearchers(growth);
   drawGraph?.(y + visible > page.network && y < page.end, !researchers.inert);
