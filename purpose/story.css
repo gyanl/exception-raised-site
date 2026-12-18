@@ -1,4 +1,4 @@
-.purpose { --paper: white; --ink: #111; --nav-height: 85px }
+.purpose { --ink: #111; --nav-height: 85px }
 .purpose ::selection { background: #111; color: white }
 .cover { padding-block: 36px; display: grid; justify-items: start; gap: 32px }
 .cover h1 { font-size: clamp(32px, 3.3vw, 68px) }
@@ -148,7 +148,7 @@ table { margin: 0; table-layout: fixed }
   z-index: -1;
   width: 36%;
   aspect-ratio: 1;
-  background: white;
+  background: var(--paper);
   border-radius: 50%;
   border: 1px solid currentColor;
 }
