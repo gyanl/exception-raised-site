@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>India's AI Research Ecosystem — Exception Raised</title>
   <link rel="icon" href="../images/mark.svg">
-  <link rel="preload" href="../fonts/LCT-Ciburial-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/ReadexPro.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/TimelessSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="story.css">
+  <script src="story.js" defer></script>
 </head>
 <body class="purpose">
   <header>
@@ -20,52 +23,116 @@
   </header>
 
   <main>
-    <img src="../images/bloom.svg" alt="">
-    <h1>Explore India's unique research ecosystem</h1>
-    <p>India has more than 50,000 top AI authors and innovators. What an incredible advantage!</p>
-    <p>Yet India produces only 1% of the world's AI research output in patents and top conferences.</p>
-    <p>So how do we turn India's talent advantage into more breakthrough research?</p>
+    <div class="opening">
+      <section class="cover">
+        <h1>Explore India’s unique research ecosystem</h1>
+        <canvas aria-hidden="true"></canvas>
+        <a class="explore" href="#talent">Explore</a>
+      </section>
+    </div>
 
-    <h2>Meet India's AI researchers</h2>
-    <p><a href="collaborations.html">Collaborations among Indian AI researchers at top conferences</a></p>
+    <div class="story">
+      <section id="talent">
+        <div class="copy">
+          <h2>50,000+</h2>
+          <p>India has more than 50,000 top AI authors and innovators. What an incredible advantage!</p>
+        </div>
+        <figure>
+          <canvas aria-hidden="true"></canvas>
+          <figcaption>Each dot represents 100 people</figcaption>
+        </figure>
+      </section>
 
-    <h2>Average number of domestic collaborators</h2>
-    <p>Insight #1: India has world class researchers, but collaboration networks are still emerging. We begin by strengthening connections across them.</p>
-    <table>
-      <tr><th scope="row">US</th><td>10</td></tr>
-      <tr><th scope="row">China</th><td>10</td></tr>
-      <tr><th scope="row">Israel</th><td>8</td></tr>
-      <tr><th scope="row">South Korea</th><td>6</td></tr>
-      <tr><th scope="row">India</th><td>4</td></tr>
-    </table>
+      <section id="output">
+        <div class="copy">
+          <h2>1%</h2>
+          <p>Yet India produces only 1% of the world’s AI research output in patents and top conferences.</p>
+        </div>
+        <figure>
+          <canvas aria-hidden="true"></canvas>
+          <figcaption>India’s share of global research output</figcaption>
+        </figure>
+      </section>
 
-    <h2>Percentage of 2024 researchers still active in 2025–2026</h2>
-    <p>Insight #2: Knowledge compounds when researchers get more than one attempt. We focus on retaining researchers over time.</p>
-    <table>
-      <tr><th scope="row">US</th><td>68%</td></tr>
-      <tr><th scope="row">China</th><td>67%</td></tr>
-      <tr><th scope="row">Israel</th><td>62%</td></tr>
-      <tr><th scope="row">South Korea</th><td>61%</td></tr>
-      <tr><th scope="row">India</th><td>51%</td></tr>
-    </table>
+      <section id="researchers">
+        <div class="copy">
+          <h2>Meet India’s AI researchers</h2>
+          <p>So how do we turn India’s talent advantage into more breakthrough research?</p>
+          <a class="more" href="collaborations.html">Explore the collaborations</a>
+        </div>
+        <figure>
+          <canvas aria-hidden="true"></canvas>
+          <figcaption>Collaborations among Indian AI researchers at top conferences</figcaption>
+        </figure>
+      </section>
 
-    <h2>Share of top AI authors and innovators without a PhD</h2>
-    <p>Insight #3: India has a large pool of non-traditional researchers. We expand who gets to contribute.</p>
-    <table>
-      <tr><th scope="row">US</th><td>58%</td></tr>
-      <tr><th scope="row">Israel</th><td>67%</td></tr>
-      <tr><th scope="row">South Korea</th><td>57%</td></tr>
-      <tr><th scope="row">India</th><td>81%</td></tr>
-    </table>
+      <section id="collaboration">
+        <div class="copy">
+          <small>Insight 01</small>
+          <h2>Collaboration</h2>
+          <p>India has world class researchers, but collaboration networks are still emerging. We begin by strengthening connections across them.</p>
+        </div>
+        <table>
+          <caption>Average number of domestic collaborators</caption>
+          <tr><th scope="row">US</th><td>10</td></tr>
+          <tr><th scope="row">China</th><td>10</td></tr>
+          <tr><th scope="row">Israel</th><td>8</td></tr>
+          <tr><th scope="row">South Korea</th><td>6</td></tr>
+          <tr><th scope="row">India</th><td>4</td></tr>
+        </table>
+      </section>
 
-    <p>Lastly, India needs a funding ecosystem as ambitious as its researchers. There is a role for all of us in building it.</p>
+      <section id="retention">
+        <div class="copy">
+          <small>Insight 02</small>
+          <h2>Retention</h2>
+          <p>Knowledge compounds when researchers get more than one attempt. We focus on retaining researchers over time.</p>
+        </div>
+        <table>
+          <caption>Percentage of 2024 researchers still active in 2025–2026</caption>
+          <tr><th scope="row">US</th><td>68%</td></tr>
+          <tr><th scope="row">China</th><td>67%</td></tr>
+          <tr><th scope="row">Israel</th><td>62%</td></tr>
+          <tr><th scope="row">South Korea</th><td>61%</td></tr>
+          <tr><th scope="row">India</th><td>51%</td></tr>
+        </table>
+      </section>
+
+      <section id="opportunity">
+        <div class="copy">
+          <small>Insight 03</small>
+          <h2>Opportunity</h2>
+          <p>India has a large pool of non-traditional researchers. We expand who gets to contribute.</p>
+        </div>
+        <table>
+          <caption>Share of top AI authors and innovators without a PhD</caption>
+          <tr><th scope="row">US</th><td>58%</td></tr>
+          <tr><th scope="row">Israel</th><td>67%</td></tr>
+          <tr><th scope="row">South Korea</th><td>57%</td></tr>
+          <tr><th scope="row">India</th><td>81%</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <section class="ending">
+      <div class="flowers" aria-hidden="true">
+        <img src="../images/bloom.svg" alt="">
+        <img src="../images/spool.svg" alt="">
+        <img src="../images/solar.svg" alt="">
+        <img src="../images/fold.svg" alt="">
+        <img src="../images/rings.svg" alt="">
+      </div>
+      <h2>India needs a funding ecosystem as ambitious as its researchers.</h2>
+      <p>There is a role for all of us in building it.</p>
+      <a class="more" href="../process/">Our process</a>
+    </section>
   </main>
 
   <footer>
     <p><a href="mailto:community@exceptionraised.com">community@exceptionraised.com</a></p>
-    <a href="https://twitter.com/except_raised">Twitter</a>
-    <a href="https://linkedin.com/company/exception-raised">LinkedIn</a>
-    <a href="https://substack.com/@exceptionraised">Substack</a>
+    <a href="https://twitter.com/except_raised" class="social" title="Twitter"><img src="../icons/twitter-logo-fill.svg" alt="Twitter"></a>
+    <a href="https://linkedin.com/company/exception-raised" class="social" title="LinkedIn"><img src="../icons/linkedin-logo-fill.svg" alt="LinkedIn"></a>
+    <a href="https://substack.com/@exceptionraised" class="social" title="Substack"><img src="../icons/substack.svg" alt="Substack"></a>
   </footer>
 </body>
 </html>

@@ -1,15 +1,30 @@
 @font-face {
-  font-family: "LCT Ciburial";
-  src: url("fonts/LCT-Ciburial-Regular.woff2") format("woff2");
+  font-family: "Readex Pro";
+  src: url("fonts/ReadexPro.woff2") format("woff2");
+  font-weight: 160 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Timeless Serif";
+  src: url("fonts/TimelessSerif-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Timeless Serif";
+  src: url("fonts/TimelessSerif-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root {
+  --heading: "Timeless Serif", Georgia, serif;
   --paper: #fcfbf7;
   --ink: #161615;
   --rule: #cecdc8;
-  --display: "LCT Ciburial", Arial, sans-serif;
+  --body: "Readex Pro", Arial, sans-serif;
   --gutter: clamp(20px, 3.3vw, 72px);
   scroll-behavior: smooth;
 }
@@ -20,7 +35,7 @@ body {
   padding: 0 var(--gutter);
   color: var(--ink);
   background: var(--paper);
-  font: 18px/1.52 "Helvetica Neue", Arial, sans-serif;
+  font: 18px/1.52 var(--body);
   letter-spacing: -.018em;
   -webkit-font-smoothing: antialiased;
 }
@@ -28,7 +43,7 @@ body {
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px }
 a:hover { color: #204cf6 }
 img { display: block; max-width: 100% }
-h1, h2, h3, summary, dt { font-family: var(--display); font-weight: 400; margin: 0; line-height: 1.08; letter-spacing: -.03em; word-spacing: .025em; text-wrap: balance }
+h1, h2, h3, summary, dt { font-family: var(--heading); font-weight: 500; margin: 0; line-height: 1.08; letter-spacing: -.03em; word-spacing: .025em; text-wrap: balance }
 h1 { font-size: clamp(40px, 5vw, 86px); line-height: 1.015; letter-spacing: -.036em; word-spacing: .025em }
 h2 { font-size: clamp(30px, 3vw, 52px) }
 h3 { font-size: 31px }
@@ -37,16 +52,28 @@ main, header, footer { max-width: 1640px; margin: 0 auto }
 header, footer, nav, .brand, .contact, .explore {
   display: flex;
   align-items: center;
-  font: 400 17px/1.2 var(--display);
+  font: 400 17px/1.2 var(--body);
   letter-spacing: -.023em;
 }
 header { padding: 26px 0; border-bottom: 1px solid var(--rule) }
 header a, footer a, .explore { text-decoration: none }
-.brand { margin-right: auto; gap: 9px; font-size: 26px; letter-spacing: -.035em; word-spacing: .025em }
+.brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--heading); letter-spacing: -.035em; word-spacing: .025em }
 .brand img { width: 32px; transition: transform .5s }
 .brand:hover img { transform: rotate(72deg) }
 nav { gap: clamp(20px, 2.6vw, 50px) }
-nav a[aria-current] { text-decoration: underline }
+nav a { position: relative; isolation: isolate }
+nav a[aria-current] { color: white }
+nav a[aria-current]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.44em -.82em;
+  border-radius: 99px;
+  background: var(--ink);
+}
+@media (max-width: 700px) {
+  nav { padding-inline: .82em; margin-block: 6px }
+}
 .contact { margin-left: clamp(20px, 2.6vw, 50px); gap: 5px }
 /* Phosphor Regular controls inherit the link color. */
 .contact::after, .explore::after, .more::after, .back::before, summary::after {
@@ -65,8 +92,12 @@ nav a[aria-current] { text-decoration: underline }
 .back::before { --icon: url("icons/arrow-left.svg"); margin-right: .3em }
 summary::after { --icon: url("icons/plus.svg") }
 details[open] summary::after { --icon: url("icons/minus.svg") }
-footer { padding: 32px 0 44px; border-top: 1px solid var(--ink); gap: 25px; font-size: 16px }
+footer { padding: 32px 0 44px; border-top: 1px solid var(--ink); gap: 6px; font-size: 16px }
 footer p { margin: 0 auto 0 0 }
+.social { width: 44px; height: 44px; display: grid; place-items: center }
+.social img { width: 26px; transition: transform .2s }
+.social img[alt="Substack"] { width: 19px }
+.social:hover img { transform: translateY(-3px) }
 
 /* The two rows share one coordinate system, mirrored around the midpoint. */
 .hero {
@@ -141,15 +172,15 @@ footer p { margin: 0 auto 0 0 }
 #approach ol li:first-child { border-left: 0 }
 #approach img { width: 68px; margin-bottom: 36px }
 #approach p { font-size: 17px; max-width: 35ch }
-.more { font: 22px var(--display) }
+.more { font: 22px var(--body) }
 
 /* Interior pages */
-body:not(.home) main { padding-block: clamp(56px, 6vw, 104px) clamp(86px, 9vw, 160px) }
-body:where(:not(.home)) h1 { text-align: center; margin: 0 auto clamp(48px, 6vw, 100px); max-width: 22ch }
+body:not(.home, .purpose) main { padding-block: clamp(56px, 6vw, 104px) clamp(86px, 9vw, 160px) }
+body:where(:not(.home, .purpose)) h1 { text-align: center; margin: 0 auto clamp(48px, 6vw, 100px); max-width: 22ch }
 main > img { width: 76px; margin: 0 auto 26px }
-:is(.process, .grants, .purpose) main { max-width: 780px }
-:is(.process, .grants, .purpose) h2 { margin: 1.55em 0 .65em }
-.process ul { margin: 0; padding: 32px 0; gap: 36px 12px; text-align: center; font: 17px/1.2 var(--display) }
+:is(.process, .grants) main { max-width: 780px }
+:is(.process, .grants) h2 { margin: 1.55em 0 .65em }
+.process ul { margin: 0; padding: 32px 0; gap: 36px 12px; text-align: center; font: 17px/1.2 var(--body) }
 .process li img { width: 58px; margin: 0 auto 13px; transition: transform .4s }
 .process li:hover img { transform: rotate(36deg) }
 details { border-top: 1px solid var(--rule) }
@@ -165,17 +196,17 @@ article img { width: 100%; aspect-ratio: 1; object-fit: cover }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { font-size: 17px }
 blockquote { margin: 0; border-left: 1px solid var(--rule); padding-left: 2.5vw }
-blockquote p { margin: 0; font: 400 clamp(24px, 2.05vw, 36px)/1.18 Georgia, serif; letter-spacing: -.04em }
+blockquote p { margin: 0; font: 400 clamp(24px, 2.05vw, 32px)/1.22 var(--body); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
 table { border-collapse: collapse; width: 100%; margin-top: 30px; font-variant-numeric: tabular-nums }
 tr { border-block: 1px solid var(--rule) }
 th, td { padding: 12px 0; text-align: left; vertical-align: top }
 th { font-weight: 500 }
-.purpose td { text-align: right; font-family: var(--display) }
+.purpose td { text-align: right; font-family: var(--body) }
 .data main { max-width: 1150px }
 .data table { overflow-wrap: anywhere; font-size: 16px }
-.data th { width: 30%; padding-right: 16px; font-family: var(--display) }
+.data th { width: 30%; padding-right: 16px; font-family: var(--body) }
 .data h1 { margin-top: 32px }
 .data tr:target { background: #ffe7ae; scroll-margin-top: 22vh }
 
@@ -197,9 +228,9 @@ th { font-weight: 500 }
   nav { order: 3; width: 100%; justify-content: space-between }
   nav, .contact { font-size: 16px }
   .contact { margin-left: 0; gap: 3px }
-  footer { flex-wrap: wrap; gap: 20px; font-size: 15px }
+  footer { flex-wrap: wrap; gap: 6px; font-size: 15px }
   footer p { width: 100%; font-size: 18px; overflow-wrap: anywhere }
-  .hero { min-height: min(850px, calc(100svh - 103px)); padding: 52px 0 }
+  .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
   .network { --size: 11.5vw; width: 86%; height: clamp(205px, 31svh, 300px); margin-bottom: 46px }
   .strand:nth-child(even) { display: none }
   .hero h1 { font-size: clamp(31px, 8.9vw, 52px); line-height: 1.06; max-width: 18ch }

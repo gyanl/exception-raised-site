@@ -1,0 +1,132 @@
+.purpose { --paper: white; --ink: #111; --nav-height: 85px }
+.purpose ::selection { background: #111; color: white }
+.cover { padding-block: 36px; display: grid; justify-items: start; gap: 32px }
+.cover h1 { font-size: clamp(32px, 3.3vw, 68px) }
+.cover .explore { margin: 0; font-size: clamp(22px, 2vw, 36px) }
+canvas, figure { display: none; margin: 0 }
+.draw .opening { height: calc(123svh - var(--nav-height)) }
+.draw .cover {
+  height: calc(100svh - var(--nav-height));
+  position: sticky;
+  top: 0;
+  align-content: space-between;
+}
+.draw .cover canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cover :is(h1,a) { position: relative; z-index: 1; pointer-events: auto }
+.story {
+  --line: 50%;
+  position: relative;
+  background: linear-gradient(#ddd,#ddd) var(--line) 0 / 1px 100% no-repeat;
+}
+.story::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--line);
+  width: 1px;
+  height: var(--read,100%);
+  background: var(--ink);
+  translate: -50% 0;
+}
+.story section {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  align-items: center;
+  gap: 10%;
+  padding: 6vh 2%;
+  min-height: 60svh;
+  scroll-margin-top: 5svh;
+}
+.story section::before {
+  content: "";
+  position: absolute;
+  left: var(--line);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.draw .story section { min-height: 90svh }
+.draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
+.draw figure[hidden] { display: none }
+.draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
+#output canvas { width: 83%; aspect-ratio: 1 }
+#researchers canvas { aspect-ratio: 1 }
+#researchers figcaption { min-height: 2.5em }
+.story h2 { font-size: clamp(36px, 4.5vw, 90px) }
+:is(#talent, #output) h2 { font-size: clamp(72px, 8vw, 160px); line-height: 1 }
+.copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 14px var(--body) }
+.purpose main p { font: clamp(21px, 1.85vw, 32px)/1.36 var(--body); letter-spacing: -.025em; max-width: 32ch }
+.more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }
+figcaption, caption { font: 400 clamp(16px, 1.35vw, 24px)/1.22 var(--body); text-align: center; text-wrap: balance }
+caption { text-align: left; padding-bottom: 28px }
+table { margin: 0; table-layout: fixed }
+.story th { width: 32% }
+.story td, .story th { padding-block: 22px; font-size: clamp(16px, 1.35vw, 24px) }
+.draw td { position: relative }
+.draw td::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  width: calc(100% - 3.4em);
+  background: #111;
+  transform-origin: left;
+  transform: scaleX(var(--fill));
+}
+.draw td::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc((100% - 3.4em) * var(--fill));
+  translate: -50% -50%;
+  border-radius: 100%;
+  width: 10px;
+  height: 10px;
+  background: #111;
+}
+.draw tr:last-child td::after { width: 15px; height: 15px }
+.draw tr:last-child th { font-family: var(--body) }
+.ending { text-align: center; padding-bottom: 15svh }
+.ending::before { content: ""; display: block; width: 1px; height: 13svh; background: #111; margin: 0 auto }
+.flowers { display: flex; gap: 3vw; justify-content: center; margin: 22px 0 44px }
+.flowers img { width: min(12vw, 105px) }
+.ending h2 { font-size: clamp(36px, 4.5vw, 80px); max-width: 24ch; margin-inline: auto }
+.ending p { margin-inline: auto }
+@media (max-width: 700px) {
+  .purpose { --nav-height: 115px }
+  .cover { padding-block: 28px }
+  .story { --line: 5px }
+  .story section { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 52px 0 52px 30px; gap: 42px }
+  .story section::before { top: 54px; translate: -50% 0 }
+  .story h2 { font-size: 9vw }
+  .copy small { margin-bottom: 15px }
+  .purpose main p { font-size: 21px }
+  .story th { width: 37% }
+  .story td, .story th { padding-block: 14px }
+  .draw figure canvas { max-width: 390px }
+  .ending::before { margin-left: 4.5px; height: 44px }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 500px) {
+  .draw .opening { height: auto }
+  .draw .cover { position: relative; height: max(520px,100svh - var(--nav-height)) }
+  .draw .story section { min-height: auto; padding-block: 72px }
+  :root { scroll-behavior: auto }
+}
+
+.purpose:not(.draw) .story { background: none }
+.purpose:not(.draw) .story::before, .purpose:not(.draw) section::before { display: none }
+.purpose:not(.draw) .story section { min-height: 0; border-top: 1px solid var(--rule) }
+.purpose:not(.draw) .copy:only-of-type { grid-column: 1 / -1 }
+.purpose:not(.draw) .copy:has(+ table) { grid-column: auto }
