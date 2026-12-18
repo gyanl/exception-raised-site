@@ -287,39 +287,76 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 }
 #insights {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px clamp(16px, 1.65vw, 32px);
-  padding-top: calc(var(--nav-height) + clamp(28px, 3vw, 52px));
+  gap: clamp(26px, 4svh, 52px);
+  padding: calc(var(--nav-height) + clamp(56px, 6vw, 100px)) 0 clamp(60px, 7vw, 112px);
+  text-align: center;
 }
-#insights h2, .ending h2 { font-size: clamp(32px, 3.25vw, 52px) }
-#insights h2 { grid-column: 1 / -1; max-width: 36ch }
-.insight { scroll-margin-top: calc(var(--nav-height) + 24px) }
-@media (min-width: 1021px) {
-  .insight {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-  }
+#insights h2, .insight h3 { font-size: clamp(36px, 4vw, 68px) }
+#insights h2 { max-width: 25ch; margin-inline: auto }
+.insight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 10%;
+  padding: clamp(32px, 3vw, 52px) 2%;
+  scroll-margin-top: var(--nav-height);
 }
-.insight h3 { font-size: clamp(28px, 2.25vw, 36px); margin-top: 24px }
-.insight p { max-width: 46ch; font-size: 16px; margin-top: 12px; text-wrap: pretty }
+.insight-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .18em;
+  font: 400 clamp(48px, 4.25vw, 76px)/1 var(--heading);
+  font-feature-settings: "ss19";
+}
+.insight-links a { text-decoration: none }
+.insight-links span { font-size: .65em }
+.copy .insight-links {
+  justify-content: start;
+  font-size: clamp(38px, 3vw, 48px);
+  margin-bottom: 22px;
+}
+.copy .insight-links a { display: grid; place-items: center; min-width: 44px; min-height: 44px }
+.copy .insight-links :not([aria-current]) { opacity: .6 }
+.copy .insight-links a:is(:hover, :focus-visible) { opacity: 1 }
+.copy .insight-links [aria-current] {
+  position: relative;
+  isolation: isolate;
+  width: 2.15em;
+  aspect-ratio: 1;
+  color: var(--paper);
+  font-size: .7em;
+  font-feature-settings: normal;
+}
+#collaboration { --shape: url("../images/bloom.svg") }
+#retention { --shape: url("../images/aster.svg") }
+#opportunity { --shape: url("../images/clover.svg") }
+.copy .insight-links [aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  mask: var(--shape) center / contain no-repeat;
+}
+.copy p { max-width: 46ch; text-wrap: pretty }
+.copy p + p { color: var(--ink); margin-top: .65em }
 .chart {
   display: grid;
   background: var(--stone);
   border-radius: var(--radius);
   padding: clamp(18px, 2vw, 36px);
-  min-height: clamp(320px, 26vw, 445px);
+  min-height: clamp(320px, 33vw, 510px);
 }
-.chart table { margin: 0; font-size: 15px }
-.chart caption { text-align: left; line-height: 1.35; text-wrap: balance; color: var(--copy) }
+.chart table { margin: 0; font-size: 16px }
+.chart caption { text-align: center; line-height: 1.35; text-wrap: balance; color: var(--copy) }
 .chart :is(th, td) { padding: 0; vertical-align: middle }
 .draw .chart table {
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(2.7em, auto) 1fr;
-  gap: 18px;
+  grid-template-rows: auto 1fr;
+  gap: 24px;
 }
 .draw .chart th { text-align: center; font-size: clamp(13px, 4cqw, 15px) }
 .draw :is(#retention, #opportunity) svg {
@@ -342,7 +379,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .draw #retention tr { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px }
 .draw #retention th { line-height: 1.15; min-height: 2.3em; max-width: 5em; align-self: center }
 .draw #retention td { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px }
-.draw #retention svg { height: clamp(160px, 55cqw, 248px); width: 100% }
+.draw #retention svg { height: clamp(160px, 55cqw, 325px); width: 100% }
 .draw #opportunity tbody {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -376,7 +413,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .draw #collaboration td {
   position: relative;
   isolation: isolate;
-  width: min(29cqw, 116px);
+  width: min(29cqw, 168px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -410,21 +447,16 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   gap: 5vw;
   padding-block: clamp(84px, 9vw, 160px);
 }
-.ending h2 { max-width: 26ch }
+.ending h2 { font-size: clamp(32px, 3.25vw, 52px); max-width: 26ch }
 .ending .more { margin: 20px 1em 0 0; font-size: 21px }
 .flowers { display: flex; align-items: center; justify-content: space-between }
 .flowers img { width: 18% }
 
-@media (min-width: 761px) and (max-width: 1020px) {
-  #insights { grid-template-columns: 1fr }
-  .insight { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5vw; align-items: end }
-  .insight h3 { margin-top: 0 }
-  .insight p { align-self: start }
-  .chart { grid-row: span 2 }
-}
 @media (max-width: 760px) {
-  #insights, .ending { grid-template-columns: minmax(0, 1fr); gap: 44px }
-  .insight h3 { margin-top: 18px }
+  .insight, .ending { grid-template-columns: minmax(0, 1fr); gap: 36px }
+  .insight { padding: 40px 0 }
+  #insights h2, .insight h3 { font-size: clamp(31px, 9vw, 44px) }
+  .copy .insight-links { margin-bottom: 14px }
   .chart { padding: 20px; min-height: 300px }
   .ending { padding-block: 72px }
   .flowers { max-width: 440px }

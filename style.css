@@ -134,7 +134,7 @@ nav [aria-current]:nth-child(3) ~ .tab-line { transform: translateX(200%) }
   corner-shape: squircle;
 }
 /* Phosphor Regular controls inherit the link color. */
-.explore::after, .more::after, .back::before, summary::after {
+.explore::after, .more::after, summary::after {
   content: "";
   display: inline-block;
   flex: none;
@@ -147,12 +147,11 @@ nav [aria-current]:nth-child(3) ~ .tab-line { transform: translateX(200%) }
 .explore::after { --icon: url("icons/arrow-down.svg") }
 .more::after { --icon: url("icons/arrow-right.svg") }
 .grants .more::after { --icon: url("icons/arrow-up-right.svg") }
-.back::before { --icon: url("icons/arrow-left.svg") }
 summary::after { --icon: url("icons/plus.svg") }
 details[open] summary::after { --icon: url("icons/minus.svg") }
 
 /* Start the rule under the label and extend it under the arrow on hover. */
-.explore, .more, .back, #newsletter a {
+.explore, .more, #newsletter a {
   --rule: color-mix(in srgb, currentColor 58%, transparent);
   display: inline-flex;
   align-items: center;
@@ -164,16 +163,14 @@ details[open] summary::after { --icon: url("icons/minus.svg") }
   text-decoration: none;
   background: linear-gradient(var(--rule), var(--rule)) left bottom / calc(100% - 1.15em) 1px no-repeat;
 }
-.back { background-position: right bottom }
 #newsletter a { font-size: 18px; background-size: 100% 1px }
-.explore::after, .more::after, .back::before { font-size: .85em }
-:is(.explore, .more, .back):is(:hover, :focus-visible) { background-size: 100% 1px }
+.explore::after, .more::after { font-size: .85em }
+:is(.explore, .more):is(:hover, :focus-visible) { background-size: 100% 1px }
 @media (prefers-reduced-motion: no-preference) {
-  .explore, .more, .back { transition: background-size .24s ease-out, color .18s }
-  .explore::after, .more::after, .back::before { transition: transform .24s ease-out }
+  .explore, .more { transition: background-size .24s ease-out, color .18s }
+  .explore::after, .more::after { transition: transform .24s ease-out }
   .explore:hover::after { transform: translateY(.12em) }
   .more:hover::after { transform: translateX(.12em) }
-  .back:hover::before { transform: translateX(-.12em) }
 }
 /* Extend each band to the viewport edges while retaining the content grid. */
 .dark, footer {
@@ -392,7 +389,6 @@ th { font-weight: 500 }
 .data th { font-family: var(--body) }
 .data tr > :first-child { width: 30%; padding-inline: 16px }
 .data tr > :last-child { padding-inline-end: 16px }
-.data h1 { margin-top: 32px }
 .data tbody tr:target { background: #ffe7ae; scroll-margin-top: 22vh }
 
 @media (max-width: 900px) {
