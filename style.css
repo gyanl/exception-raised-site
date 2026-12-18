@@ -124,29 +124,43 @@ nav a {
   justify-content: center;
   min-height: 44px;
   padding-inline: clamp(10px, 1.3vw, 25px);
-  padding-bottom: 4px;
 }
-nav a:hover { color: inherit }
-.tab-line {
+nav a, nav a:hover { color: var(--copy) }
+nav a[aria-current] { color: #204cf6 }
+.tab-frame {
   position: absolute;
-  bottom: 0;
-  left: 0;
+  inset: 0 auto 0 0;
   width: calc(100% / 3);
-  height: 4px;
-  border-radius: 999px;
-  background: currentColor;
+  color: #204cf6;
   pointer-events: none;
   opacity: 0;
 }
-nav [aria-current] ~ .tab-line { opacity: 1 }
-nav [aria-current]:nth-child(2) ~ .tab-line { transform: translateX(100%) }
-nav [aria-current]:nth-child(3) ~ .tab-line { transform: translateX(200%) }
+.tab-frame::before, .tab-frame::after {
+  content: "";
+  position: absolute;
+  width: .52em;
+  height: .52em;
+  border: solid currentColor;
+}
+.tab-frame::before {
+  bottom: 4px;
+  left: max(.15em, 50% - 2.7em);
+  border-width: 0 0 2px 2px;
+}
+.tab-frame::after {
+  top: 4px;
+  right: max(.15em, 50% - 2.7em);
+  border-width: 2px 2px 0 0;
+}
+nav [aria-current] ~ .tab-frame { opacity: 1 }
+nav [aria-current]:nth-child(2) ~ .tab-frame { transform: translateX(100%) }
+nav [aria-current]:nth-child(3) ~ .tab-frame { transform: translateX(200%) }
 @media (prefers-reduced-motion: no-preference) {
-  /* Carry only the underline across same-origin page changes. */
+  /* Carry only the active frame across same-origin page changes. */
   @view-transition { navigation: auto }
   :root { view-transition-name: none }
-  .tab-line { view-transition-name: tab-line }
-  ::view-transition-group(tab-line) {
+  .tab-frame { view-transition-name: tab-frame }
+  ::view-transition-group(tab-frame) {
     animation-duration: .26s;
     animation-timing-function: cubic-bezier(.2,.7,.3,1);
   }
