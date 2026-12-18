@@ -12,6 +12,35 @@ canvas, figure { display: none; margin: 0 }
   min-height: calc(100svh - var(--nav-height));
   align-content: center;
 }
+.cover-icons { display: none }
+.draw .cover-icons {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --size: min(7vw, 12svh, 112px);
+}
+.cover-icons img {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.cover-icons img:nth-child(1) { left: 24%; top: 21%; rotate: -12deg }
+.cover-icons img:nth-child(2) { left: 50%; top: 12%; scale: .68 }
+.cover-icons img:nth-child(3) { left: 76%; top: 21%; scale: .88 }
+.cover-icons img:nth-child(4) { left: 12%; top: 51%; scale: .78 }
+.cover-icons img:nth-child(5) { left: 88%; top: 51%; scale: .82 }
+.cover-icons img:nth-child(6) { left: 27%; top: 79%; scale: .88; rotate: -14deg }
+.cover-icons img:nth-child(7) { left: 73%; top: 79% }
+@media (max-width: 700px) {
+  .draw .cover-icons { --size: min(15vw, 10svh, 78px) }
+  .cover-icons img:nth-child(1) { left: 14%; top: 20% }
+  .cover-icons img:nth-child(3) { left: 86%; top: 20% }
+  .cover-icons img:nth-child(4), .cover-icons img:nth-child(5) { display: none }
+  .cover-icons img:nth-child(6) { left: 20% }
+  .cover-icons img:nth-child(7) { left: 80% }
+}
 .draw .dot-track {
   display: block;
   place-self: center;

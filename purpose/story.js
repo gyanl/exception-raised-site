@@ -619,7 +619,6 @@ const tables = charts.slice(1).map(table => [...table.querySelectorAll('td')].ma
   cell, fraction: parseInt(cell.textContent, 10) / 100
 })));
 
-const flowers = document.querySelector('.flowers');
 let page;
 
 // Measure layout separately from scrolling. The pinned panel is 100svh,
@@ -641,7 +640,7 @@ function measurePage() {
   page = {
     height, visible: Math.max(height, stageHeight), dpr: devicePixelRatio,
     talent: top(talent), output: top(output), outputEnd: top(output) + output.offsetHeight,
-    network: networkTop, end: networkTop + researchers.offsetHeight, flowers: top(flowers),
+    network: networkTop, end: networkTop + researchers.offsetHeight,
     expandStart: networkTop + handoff * .04, expandTravel: Math.max(1, handoff * .62),
     field: scaleCanvas.getBoundingClientRect(),
     dotRatio: dotRadius / radius,
@@ -705,11 +704,6 @@ function render() {
       });
     }
   });
-  const gray = still.matches ? 0 : smooth(((page.flowers - y) / height - .5) * 3);
-  if (gray !== page.gray) {
-    page.gray = gray;
-    flowers.style.filter = `grayscale(${gray})`;
-  }
 }
 
 document.body.classList.add('draw');
