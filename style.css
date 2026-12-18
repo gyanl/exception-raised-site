@@ -114,7 +114,6 @@ header a, footer a { text-decoration: none }
   }
 }
 nav {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   width: 330px;
@@ -128,34 +127,34 @@ nav a {
   letter-spacing: -.035em;
 }
 nav a, nav a:hover { color: var(--copy) }
-nav a[aria-current] { color: #204cf6; font-family: var(--display); font-style: italic }
-.tab-frame {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(100% / 3);
-  pointer-events: none;
-  opacity: 0;
+nav a[aria-current] {
+  position: relative;
+  color: #204cf6;
+  font-family: var(--display);
+  font-style: italic;
 }
-.tab-frame::before {
+nav a[aria-current]:not(:has(svg))::before {
   content: "";
   position: absolute;
   inset: 11% 5%;
-  border: 1.3px solid #204cf6;
+  border: 1.3px solid currentColor;
   border-radius: 50%;
   transform: rotate(-7deg);
 }
-nav [aria-current] ~ .tab-frame { opacity: 1 }
-nav [aria-current]:nth-child(2) ~ .tab-frame { transform: translateX(100%) }
-nav [aria-current]:nth-child(3) ~ .tab-frame { transform: translateX(200%) }
-@media (prefers-reduced-motion: no-preference) {
-  /* Carry only the active frame across same-origin page changes. */
-  @view-transition { navigation: auto }
-  :root { view-transition-name: none }
-  .tab-frame { view-transition-name: tab-frame }
-  ::view-transition-group(tab-frame) {
-    animation-duration: .26s;
-    animation-timing-function: cubic-bezier(.2,.7,.3,1);
-  }
+nav svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+nav path {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  fill: none;
 }
 .signup {
   border-radius: var(--radius);
@@ -364,23 +363,15 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
   padding-block: clamp(20px, 2.3vw, 38px);
   text-decoration: none;
 }
-.portrait { display: flex; overflow: hidden; border-radius: 50%; aspect-ratio: 1; flex: none }
+.portrait { display: flex; width: 130px; overflow: hidden; border-radius: 50%; aspect-ratio: 1; flex: none }
 .portrait img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover }
 .portrait img[src$="/adarsh.jpeg"] { object-position: right; transform: scale(1.8); transform-origin: top right }
 .portrait img[src$="/sooraj.jpeg"] { object-position: bottom; transform: scale(1.55); transform-origin: 50% 80% }
 .portrait img[src$="/shapath.jpg"] { object-position: 8% center }
 .portrait img[src$="/ranita.jpg"] { object-position: 55% center }
-#grantees .portrait {
-  width: clamp(39px, 3.9vw, 66px);
-  transition: transform .25s;
-}
 .portrait img:is([src$="/tkc.jpeg"], [src$="/iitm.png"]) { object-fit: contain; padding: 8%; background: black }
-#grantees a:hover .portrait { transform: scale(1.04) }
 #grantees h3 { font-size: clamp(23px, 2vw, 33px) }
 #grantees p { margin-top: 7px; font-size: 15px; line-height: 1.38; text-wrap: balance }
-@media (min-width: 701px) and (max-width: 1080px) {
-  #grantees .portrait { width: min(50%, 100px) }
-}
 @media (max-width: 700px) {
   #grantees ul { grid-template-columns: 1fr }
 }
@@ -407,7 +398,6 @@ dt { font-size: 25px }
 dd { margin: .3em 0 1em }
 .grantees main { max-width: 720px; text-align: center }
 article { display: grid; justify-items: center; gap: 24px; padding: clamp(36px, 5vw, 80px) 0 }
-article .portrait { width: min(50%, 130px) }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { text-wrap: balance }
 blockquote { margin: 0; max-width: 600px }
