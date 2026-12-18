@@ -650,7 +650,7 @@ function measurePage() {
     }))
   };
   measureIntro();
-  researcherStage.style.setProperty('--inset', `${panel.left}px`);
+  document.body.style.setProperty('--inset', `${panel.left}px`);
   circle.style.setProperty('--origin-y', `${y}px`);
   circle.style.setProperty('--diameter', `${2 * radius}px`);
   if (nativeScroll) {
@@ -706,6 +706,10 @@ function render() {
   });
 }
 
+// Vary the decoration once, keeping its size stable through scrolling and resize.
+for (const icon of document.querySelectorAll('.cover-icons img')) {
+  icon.style.setProperty('--variation', .88 + Math.random() * .24);
+}
 document.body.classList.add('draw');
 document.body.classList.toggle('native-scroll', nativeScroll);
 measurePage();

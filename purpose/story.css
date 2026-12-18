@@ -16,30 +16,56 @@ canvas, figure { display: none; margin: 0 }
 .draw .cover-icons {
   display: block;
   position: absolute;
-  inset: 0;
+  inset: 0 calc(-1 * var(--inset, var(--gutter)));
+  overflow: clip;
   pointer-events: none;
-  --size: min(7vw, 12svh, 112px);
+  --size: min(20vw, 35svh, 380px);
 }
 .cover-icons img {
   position: absolute;
-  width: var(--size);
+  width: calc(var(--size) * var(--variation, 1));
   aspect-ratio: 1;
   translate: -50% -50%;
 }
-.cover-icons img:nth-child(1) { left: 24%; top: 21%; rotate: -12deg }
-.cover-icons img:nth-child(2) { left: 50%; top: 12%; scale: .68 }
-.cover-icons img:nth-child(3) { left: 76%; top: 21%; scale: .88 }
-.cover-icons img:nth-child(4) { left: 12%; top: 51%; scale: .78 }
-.cover-icons img:nth-child(5) { left: 88%; top: 51%; scale: .82 }
-.cover-icons img:nth-child(6) { left: 27%; top: 79%; scale: .88; rotate: -14deg }
-.cover-icons img:nth-child(7) { left: 73%; top: 79% }
+.cover-icons img:nth-child(1) { left: 16%; top: 23%; rotate: -12deg }
+.cover-icons img:nth-child(2) { left: 47%; top: 14%; scale: .5 }
+.cover-icons img:nth-child(3) { left: 78%; top: 22%; scale: .8 }
+.cover-icons img:nth-child(4) { left: -2%; top: 62%; scale: 1.35 }
+.cover-icons img:nth-child(5) { left: 101%; top: 46%; scale: 1.22 }
+.cover-icons img:nth-child(6) { left: 31%; top: 82%; scale: .75; rotate: -14deg }
+.cover-icons img:nth-child(7) { left: 73%; top: 94%; scale: 1.16 }
+.cover-icons img:nth-child(8) { left: 32%; top: 15%; scale: .31 }
+.cover-icons img:nth-child(9) { left: 15%; top: 88%; scale: .42 }
+.cover-icons img:nth-child(10) { left: 57%; top: 80%; scale: .38 }
+.cover-icons img:nth-child(11) { left: 86%; top: 67%; scale: .36 }
+.cover-icons img:nth-child(12) { left: 62%; top: 18%; scale: .34 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.cover-icons, .flowers) img {
+    pointer-events: auto;
+    clip-path: circle(50%);
+    transition: transform .65s cubic-bezier(.2,.7,.3,1);
+  }
+  :is(.cover-icons, .flowers) img:hover { transform: rotate(72deg) }
+}
+@media (min-aspect-ratio: 5/2) {
+  .cover-icons img:nth-child(2), .cover-icons img:nth-child(12) { top: 10%; scale: .32 }
+}
+@media (min-width: 701px) and (max-width: 950px) {
+  .cover-icons img:nth-child(1) { left: 13% }
+  .cover-icons img:nth-child(3) { left: 81%; top: 17% }
+  .cover-icons img:nth-child(4) { left: -3%; scale: 1.12 }
+}
 @media (max-width: 700px) {
-  .draw .cover-icons { --size: min(15vw, 10svh, 78px) }
-  .cover-icons img:nth-child(1) { left: 14%; top: 20% }
-  .cover-icons img:nth-child(3) { left: 86%; top: 20% }
-  .cover-icons img:nth-child(4), .cover-icons img:nth-child(5) { display: none }
-  .cover-icons img:nth-child(6) { left: 20% }
-  .cover-icons img:nth-child(7) { left: 80% }
+  .draw .cover-icons { --size: min(36vw, 19svh, 168px) }
+  .cover-icons img:nth-child(1) { left: 6%; top: 16% }
+  .cover-icons img:nth-child(2) { left: 38%; top: 10%; scale: .56 }
+  .cover-icons img:nth-child(3) { left: 94%; top: 15%; scale: 1.04 }
+  .cover-icons img:nth-child(4) { left: 4%; top: 69%; scale: .5 }
+  .cover-icons img:nth-child(5) { left: 60%; top: 21%; scale: .4 }
+  .cover-icons img:nth-child(6) { left: 28%; top: 89%; scale: .9 }
+  .cover-icons img:nth-child(7) { left: 94%; top: 83%; scale: 1.24 }
+  .cover-icons img:nth-child(8) { left: 59%; top: 77%; scale: .41 }
+  .cover-icons img:nth-child(n+9) { display: none }
 }
 .draw .dot-track {
   display: block;
