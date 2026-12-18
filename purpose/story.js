@@ -521,34 +521,36 @@ function researcherGraph(data) {
   };
 }
 
-// Each country's average is a fixed hub. Only connect the individual
-// collaborators to that hub, since the table doesn't describe other links.
+// Each pair adds two collaborators. All five countries use the same scale
+// and each connection runs directly to the researcher at the base.
 function countryGraph(cell, row) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '-50 -50 100 100');
+  svg.setAttribute('viewBox', '-50 -285 100 300');
   svg.setAttribute('aria-hidden', 'true');
+  const branches = document.createElementNS(svg.namespaceURI, 'g');
+  svg.append(branches);
   const count = Number(cell.textContent);
   const nodes = Array.from({length: count}, (_, i) => {
     const group = document.createElementNS(svg.namespaceURI, 'g');
-    group.innerHTML = '<line stroke="currentColor"/><circle r="5"/>';
-    svg.append(group);
-    const angle = i * 2 * Math.PI / count;
-    const homeX = 37 * Math.sin(angle);
-    const homeY = -37 * Math.cos(angle);
+    group.innerHTML = '<path/><circle r="8"/>';
+    branches.append(group);
+    const homeX = i % 2 ? 29 : -29;
+    const homeY = -54 * (1 + Math.floor(i / 2));
     return {
-      group, line: group.firstElementChild, circle: group.lastElementChild,
+      path: group.firstElementChild, circle: group.lastElementChild,
       homeX, homeY, x: homeX, y: homeY, vx: 0, vy: 0
     };
   });
+  const hub = document.createElementNS(svg.namespaceURI, 'circle');
+  hub.setAttribute('class', 'hub');
+  hub.setAttribute('r', '9');
+  svg.append(hub);
   cell.prepend(svg);
   let dragged, previous, steps = 0;
 
   function place(node, x, y) {
-    const d = Math.hypot(x, y);
-    if (!d) return;
-    const factor = Math.min(44, Math.max(29, d)) / d;
-    node.x = x * factor;
-    node.y = y * factor;
+    node.x = Math.min(41, Math.max(-41, x));
+    node.y = Math.min(-20, Math.max(-276, y));
   }
 
   function tick() {
@@ -557,8 +559,7 @@ function countryGraph(cell, row) {
         node.vx = node.vy = 0;
         continue;
       }
-      // Let the dragged dot push its neighbors, then restore the regular ring.
-      if (dragged) repel(node, dragged, 42, 16);
+      if (dragged) repel(node, dragged, 54, 22);
       node.vx = (node.vx + (node.homeX - node.x) * .18) * .74;
       node.vy = (node.vy + (node.homeY - node.y) * .18) * .74;
       place(node, node.x + node.vx, node.y + node.vy);
@@ -572,7 +573,7 @@ function countryGraph(cell, row) {
   });
   svg.addEventListener('pointermove', event => {
     if (!dragged?.circle.hasPointerCapture(event.pointerId)) return;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(dragged.group.getScreenCTM().inverse());
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(branches.getScreenCTM().inverse());
     place(dragged, point.x, point.y);
     steps = 80;
     requestDraw();
@@ -587,22 +588,21 @@ function countryGraph(cell, row) {
   return function draw(progress) {
     const t = smooth((progress - row * .06) / .73);
     if (t === previous && (!steps || t <= .55)) return;
-    const growing = previous !== t;
+    const initial = previous === undefined;
+    if (previous !== t) {
+      svg.style.visibility = t ? '' : 'hidden';
+      branches.setAttribute('transform', 'scale(' + t + ')');
+    }
     previous = t;
-    if (growing) svg.style.visibility = t ? '' : 'hidden';
-    if (!t) return;
-    const moving = t > .55 && steps > 0;
-    if (moving) {
+    if (!initial && !steps) return;
+    if (steps && t > .55) {
       const iterations = still.matches ? steps : Math.min(steps, 2);
       for (let i = 0; i < iterations; i++) tick();
       steps -= iterations;
       if (steps) requestDraw();
     }
-    nodes.forEach(({group, circle, line, x, y}) => {
-      if (growing) group.setAttribute('transform', 'scale(' + t + ')');
-      if (!moving && line.hasAttribute('x2')) return;
-      line.setAttribute('x2', x);
-      line.setAttribute('y2', y);
+    nodes.forEach(({path, circle, x, y}) => {
+      path.setAttribute('d', `M0 0 C0 ${y * .55} 0 ${y} ${x} ${y}`);
       circle.setAttribute('cx', x);
       circle.setAttribute('cy', y);
     });

@@ -4,12 +4,11 @@
 .cover h1 {
   max-width: 18ch;
   text-align: center;
-  font-size: clamp(min(9vw, 32px), 3.3vw, 68px);
 }
 canvas, figure { display: none; margin: 0 }
 .draw .cover {
   position: relative;
-  min-height: calc(100svh - var(--nav-height));
+  min-height: max(500px, 100svh - var(--nav-height));
   align-content: center;
 }
 .cover-icons { display: none }
@@ -27,16 +26,16 @@ canvas, figure { display: none; margin: 0 }
   aspect-ratio: 1;
   translate: -50% -50%;
 }
-.cover-icons img:nth-child(1) { left: 16%; top: 23%; rotate: -12deg }
+.cover-icons img:nth-child(1) { left: 12%; top: 22%; rotate: -12deg }
 .cover-icons img:nth-child(2) { left: 47%; top: 14%; scale: .5 }
-.cover-icons img:nth-child(3) { left: 78%; top: 22%; scale: .8 }
-.cover-icons img:nth-child(4) { left: -2%; top: 62%; scale: 1.35 }
-.cover-icons img:nth-child(5) { left: 101%; top: 46%; scale: 1.22 }
+.cover-icons img:nth-child(3) { left: 84%; top: 19%; scale: .8 }
+.cover-icons img:nth-child(4) { left: -5%; top: 64%; scale: 1.35 }
+.cover-icons img:nth-child(5) { left: 104%; top: 46%; scale: 1.22 }
 .cover-icons img:nth-child(6) { left: 31%; top: 82%; scale: .75; rotate: -14deg }
 .cover-icons img:nth-child(7) { left: 73%; top: 94%; scale: 1.16 }
 .cover-icons img:nth-child(8) { left: 32%; top: 15%; scale: .31 }
 .cover-icons img:nth-child(9) { left: 15%; top: 88%; scale: .42 }
-.cover-icons img:nth-child(10) { left: 57%; top: 80%; scale: .38 }
+.cover-icons img:nth-child(10) { left: 55%; top: 83%; scale: .38 }
 .cover-icons img:nth-child(11) { left: 86%; top: 67%; scale: .36 }
 .cover-icons img:nth-child(12) { left: 62%; top: 18%; scale: .34 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -51,17 +50,17 @@ canvas, figure { display: none; margin: 0 }
   .cover-icons img:nth-child(2), .cover-icons img:nth-child(12) { top: 10%; scale: .32 }
 }
 @media (min-width: 701px) and (max-width: 950px) {
-  .cover-icons img:nth-child(1) { left: 13% }
-  .cover-icons img:nth-child(3) { left: 81%; top: 17% }
+  .cover-icons img:nth-child(1) { left: 8%; scale: .9 }
+  .cover-icons img:nth-child(3) { left: 85%; top: 16% }
   .cover-icons img:nth-child(4) { left: -3%; scale: 1.12 }
 }
 @media (max-width: 700px) {
   .draw .cover-icons { --size: min(36vw, 19svh, 168px) }
-  .cover-icons img:nth-child(1) { left: 6%; top: 16% }
+  .cover-icons img:nth-child(1) { left: 4%; top: 15% }
   .cover-icons img:nth-child(2) { left: 38%; top: 10%; scale: .56 }
   .cover-icons img:nth-child(3) { left: 94%; top: 15%; scale: 1.04 }
   .cover-icons img:nth-child(4) { left: 4%; top: 69%; scale: .5 }
-  .cover-icons img:nth-child(5) { left: 60%; top: 21%; scale: .4 }
+  .cover-icons img:nth-child(5) { left: 60%; top: 18%; scale: .4 }
   .cover-icons img:nth-child(6) { left: 28%; top: 89%; scale: .9 }
   .cover-icons img:nth-child(7) { left: 94%; top: 83%; scale: 1.24 }
   .cover-icons img:nth-child(8) { left: 59%; top: 77%; scale: .41 }
@@ -356,68 +355,43 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   grid-template-rows: auto 1fr;
   gap: 24px;
 }
-.draw .chart th { text-align: center; font-size: 13px }
-.draw :is(#retention, #opportunity) svg {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: .74;
-  stroke-linecap: round;
-  height: clamp(160px, 55cqw, 325px);
-  width: 100%;
-}
-.draw :is(#retention, #opportunity) path:first-child { stroke: var(--empty-dot) }
-.draw :is(#retention, #opportunity) td {
-  font: 400 clamp(20px, 6.5cqw, 34px)/1.1 var(--heading);
-  font-feature-settings: var(--serif-sets);
-  letter-spacing: -.035em;
-}
-.draw :is(#retention, #opportunity) tbody {
+.draw .chart tbody {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 20%;
   justify-content: space-between;
   align-content: center;
 }
-.draw :is(#retention, #opportunity) tr { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px }
-.draw :is(#retention, #opportunity) th { line-height: 1.15; min-height: 2.3em; align-self: center }
-.draw :is(#retention, #opportunity) td { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px }
-.draw #collaboration tbody { display: flex; justify-content: center; flex-wrap: wrap; align-content: space-evenly; row-gap: 10px }
-.draw #collaboration tr {
-  flex: 0 0 33.33%;
+.draw .chart tr, .draw .chart td {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
 }
-.draw #collaboration td {
-  position: relative;
-  isolation: isolate;
-  width: min(29cqw, 168px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  font-size: clamp(13px, 4.4cqw, 18px);
+.draw .chart tr { justify-content: end }
+.draw .chart th { text-align: center; font-size: 13px; line-height: 1.15; min-height: 2.3em }
+.draw .chart td {
+  width: 100%;
+  font: 400 clamp(20px, 6.5cqw, 34px)/1.1 var(--heading);
+  font-feature-settings: var(--serif-sets);
+  letter-spacing: -.035em;
 }
-.draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--accent); fill: currentColor }
-.draw #collaboration line { stroke-width: 1.2; pointer-events: none }
+.draw .chart svg { height: clamp(160px, 55cqw, 325px); width: 100% }
+.draw :is(#retention, #opportunity) svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: .74;
+  stroke-linecap: round;
+}
+.draw :is(#retention, #opportunity) path:first-child { stroke: var(--empty-dot) }
+.draw #collaboration svg { fill: var(--accent) }
+.draw #collaboration path { fill: none; stroke: var(--accent); stroke-width: 1.8; pointer-events: none }
+.draw #collaboration .hub { fill: var(--surface); stroke: var(--accent); stroke-width: 2 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
-  .draw #collaboration svg { touch-action: none }
-  .draw #collaboration circle { stroke: transparent; stroke-width: 6; cursor: grab }
-  .draw #collaboration circle:active { cursor: grabbing }
-  .draw #collaboration g:has(circle:is(:hover, :active)) line { stroke-width: 2 }
+  .draw #collaboration g circle { touch-action: none; stroke: transparent; stroke-width: 16; cursor: grab }
+  .draw #collaboration g circle:active { cursor: grabbing }
+  .draw #collaboration g:has(> circle:is(:hover, :active)) path { stroke-width: 3 }
 }
-.draw #collaboration td::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 36%;
-  aspect-ratio: 1;
-  background: var(--surface);
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-}
-.draw #collaboration .india td { color: white }
-.draw #collaboration .india td::before { background: #204cf6 }
 
 .ending {
   text-align: center;
@@ -451,6 +425,5 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   .ending .more { font-size: 19px }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 500px) {
-  .draw .cover { min-height: max(420px,100svh - var(--nav-height)) }
   :root { scroll-behavior: auto }
 }
