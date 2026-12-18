@@ -315,40 +315,66 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .chart caption { text-align: left; line-height: 1.35; text-wrap: balance; color: var(--copy) }
 .chart :is(th, td) { padding: 0; vertical-align: middle }
 .draw .chart table {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(2.7em, auto) 1fr;
   gap: 18px;
 }
-.draw .chart tbody { display: grid; grid-auto-rows: 1fr }
-.draw .chart tr { display: grid; grid-template-columns: 6.6em 1fr; align-items: center }
-.draw .chart td { position: relative }
-.draw :is(#retention, #opportunity) td::before,
-.draw :is(#retention, #opportunity) td::after {
-  content: "";
+.draw .chart th { text-align: center; font-size: clamp(13px, 4cqw, 15px) }
+.draw :is(#retention, #opportunity) svg {
+  fill: none;
+  stroke: var(--country);
+  stroke-width: .65;
+  stroke-linecap: round;
+}
+.draw :is(#retention, #opportunity) path:first-child { stroke: #d5d2c9 }
+.draw :is(#retention, #opportunity) td {
+  color: color-mix(in srgb, var(--country), var(--ink) 39%);
+  font-size: clamp(15px, 4.8cqw, 19px);
+  line-height: 1.25;
+}
+.draw #retention tbody {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-content: center;
+}
+.draw #retention tr { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px }
+.draw #retention th { line-height: 1.15; min-height: 2.3em; max-width: 5em; align-self: center }
+.draw #retention td { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px }
+.draw #retention svg { height: clamp(160px, 55cqw, 248px); width: 100% }
+.draw #opportunity tbody {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 4px;
+}
+.draw #opportunity tr {
+  position: relative;
+  min-height: 104px;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: .4em;
+}
+.draw #opportunity svg {
   position: absolute;
   left: 0;
-  top: 50%;
-  translate: 0 -50%;
-  height: .95em;
-  width: calc(100% - 3.1em);
-  background: #d7d4cb;
+  top: 0;
+  width: 100%;
+  height: calc(100% - 30px);
 }
-.draw :is(#retention, #opportunity) td::after {
-  background: var(--night);
-  transform-origin: left;
-  transform: scaleX(var(--fill, 0));
-}
-.draw #collaboration table { container-type: inline-size }
+.draw #opportunity th { white-space: nowrap }
+.draw #opportunity td { line-height: 1.3 }
 .draw #collaboration tbody { display: flex; justify-content: center; flex-wrap: wrap; align-content: space-evenly; row-gap: 10px }
 .draw #collaboration tr {
   flex: 0 0 33.33%;
   display: flex;
   flex-direction: column-reverse;
+  align-items: center;
   gap: 4px;
 }
-.draw #collaboration th { text-align: center; font-size: clamp(13px, 4cqw, 15px) }
 .draw #collaboration td {
+  position: relative;
   isolation: isolate;
   width: min(29cqw, 116px);
   aspect-ratio: 1;
@@ -356,7 +382,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   place-items: center;
   font-size: clamp(13px, 4.4cqw, 18px);
 }
-.draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--ink); fill: currentColor }
+.draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--country); fill: currentColor }
 .draw #collaboration line { stroke-width: 1.2; pointer-events: none }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   .draw #collaboration svg { touch-action: none }
@@ -372,10 +398,10 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   aspect-ratio: 1;
   background: var(--stone);
   border-radius: 50%;
-  border: 1px solid currentColor;
+  border: 1px solid var(--country);
 }
 .draw #collaboration tr:last-child td { color: var(--paper) }
-.draw #collaboration tr:last-child td::before { background: var(--ink); border-color: var(--ink) }
+.draw #collaboration tr:last-child td::before { background: var(--country) }
 
 .ending {
   display: grid;
