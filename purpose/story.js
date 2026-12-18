@@ -4,6 +4,7 @@ const story = document.querySelector('.story');
 const firstDot = document.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
+const fadeNetwork = matchMedia('(max-width: 700px), (pointer: coarse)');
 const researchers = document.querySelector('#researchers');
 const researcherStage = researchers.querySelector('.researcher-stage');
 const mask = researchers.querySelector('.researcher-mask');
@@ -253,17 +254,26 @@ function sharePitch(w, h, growth) {
   return Math.min(135, w / (2 + 10 * span), h / (2 + 8.5 * span));
 }
 
-// Scale a round overflow clip and cancel that scale on its contents.
-// With a shared origin the graph stays pixel-aligned as the circle opens.
 let lastGrowth;
+function networkProgress(distance) {
+  if (still.matches) return 1;
+  if (!fadeNetwork.matches) return smooth((distance - .06) / .8);
+  // Separate forward and reverse thresholds prevent a flicker on small swipes.
+  if (distance >= .16) return 1;
+  if (distance <= .05) return 0;
+  return researcherStage.classList.contains('is-open') ? 1 : 0;
+}
+
 function revealResearchers(growth) {
   if (growth === lastGrowth) return;
   lastGrowth = growth;
   researchers.inert = growth < 1;
-  if (still.matches || !growth) {
+  researcherStage.classList.toggle('is-open', fadeNetwork.matches && growth === 1);
+  if (still.matches || fadeNetwork.matches || !growth) {
     mask.style.transform = researcherView.style.transform = '';
     return;
   }
+  // On desktop the inverse transform keeps the graph fixed inside the circle.
   const scale = mix(page.dotRatio, 1, growth);
   mask.style.transform = `scale(${scale})`;
   researcherView.style.transform = `scale(${1 / scale})`;
@@ -616,6 +626,7 @@ let page;
 // Measure layout separately from scrolling. The pinned panel is 100svh,
 // independent of mobile toolbar movement. The backdrop covers 100lvh.
 function measurePage() {
+  document.body.classList.toggle('fade-network', fadeNetwork.matches);
   const top = element => element.getBoundingClientRect().top + scrollY;
   const panel = output.firstElementChild.getBoundingClientRect();
   const dots = outputCanvas.getBoundingClientRect();
@@ -626,7 +637,8 @@ function measurePage() {
   const radius = Math.ceil(Math.hypot(width / 2, Math.max(y, stageHeight - y))) + 1;
   page = {
     height, visible: Math.max(height, stageHeight), dpr: devicePixelRatio,
-    talent: top(talent), output: top(output), network: top(researchers),
+    talent: top(talent), output: top(output), outputEnd: top(output) + output.offsetHeight,
+    network: top(researchers),
     end: top(researchers) + researchers.offsetHeight, flowers: top(flowers),
     field: scaleCanvas.getBoundingClientRect(),
     dotRatio: sharePitch(dots.width, dots.height, 1) * .31 / radius,
@@ -639,6 +651,7 @@ function measurePage() {
   researcherStage.style.setProperty('--inset', `${panel.left}px`);
   researcherStage.style.setProperty('--stage-width', `${width}px`);
   researcherStage.style.setProperty('--origin-y', `${y}px`);
+  researcherStage.style.setProperty('--dot-size', `${2 * radius * page.dotRatio}px`);
   researcherStage.style.setProperty('--mask-radius', `${radius}px`);
   lastShare = lastGrowth = undefined;
   requestDraw();
@@ -662,10 +675,10 @@ function render() {
     drawTalent(still.matches ? 1 : clamp((y - page.talent) / (page.output - page.talent - height)));
   }
 
-  const growth = still.matches ? 1 : smooth(((y - page.network) / height - .06) / .8);
-  if (y + visible >= page.output && y < page.network + height) {
+  const growth = networkProgress((y - page.network) / height);
+  if (y + visible >= page.output && y < page.outputEnd) {
     const progress = still.matches ? 1 : clamp((y - page.output) / (page.network - page.output));
-    const fade = still.matches ? 1 : 1 - smooth((growth - .04) / .17);
+    const fade = still.matches || fadeNetwork.matches ? 1 : 1 - smooth((growth - .04) / .17);
     setReveal(output, smooth((progress - .87) / .09) * fade);
     drawShare(progress);
   }
@@ -703,6 +716,7 @@ window.addEventListener('resize', () => {
   if (page.dpr !== devicePixelRatio) measurePage();
 });
 still.addEventListener('change', measurePage);
+fadeNetwork.addEventListener('change', measurePage);
 document.fonts.ready.then(measurePage);
 fetch('network.json').then(r => r.json()).then(data => {
   drawGraph = researcherGraph(data);

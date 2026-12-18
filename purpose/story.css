@@ -60,19 +60,53 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   .draw .dot-track { height: calc(81px + 100svh); margin-bottom: -100svh }
   .first-dot { position: sticky; top: var(--pin) }
   .draw #talent { height: 370svh }
-  /* Both panels stick to the same viewport for one screen of scrolling. */
-  .draw #output { height: 340svh; margin-bottom: -200svh }
-  .draw #researchers { scroll-margin-top: -100svh }
-  .draw #researchers::after { content: ""; display: block; height: 100svh }
+  /* Overlap the two panels while the network comes into view. */
+  .draw { --handoff: 100svh }
+  .draw.fade-network { --handoff: 60svh }
+  .draw #output {
+    height: calc(240svh + var(--handoff));
+    margin-bottom: calc(-100svh - var(--handoff));
+  }
+  .draw #researchers { scroll-margin-top: calc(-1 * var(--handoff)) }
+  .draw #researchers::after { content: ""; display: block; height: var(--handoff) }
   .draw .scale-view, .draw .researcher-stage { position: sticky; top: 0 }
-  /* The scroll distance stays at 100svh. Cover the extra space when
-     browser controls retract without resizing the graph or the mask. */
+  /* Cover the extra space when browser controls retract. */
   .draw .researcher-stage {
     height: 100lvh;
     margin-inline: calc(-1 * var(--inset, 0px));
     overflow: clip;
   }
-  .draw .researcher-mask {
+  .draw #researchers .researcher-view {
+    height: 100lvh;
+    padding-inline: var(--inset);
+    border-image: none;
+  }
+  /* On touch screens the center dot briefly remains as the page goes
+     dark. Each fade runs on its own clock, even if scrolling stops. */
+  .fade-network .researcher-stage {
+    background: var(--night);
+    opacity: 0;
+    transition: opacity 180ms ease-out 110ms;
+  }
+  .fade-network .researcher-stage::before {
+    content: "";
+    position: absolute;
+    top: var(--origin-y);
+    left: 50%;
+    translate: -50% -50%;
+    width: var(--dot-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .fade-network .researcher-view {
+    position: relative;
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+  }
+  .fade-network .researcher-stage.is-open { opacity: 1; transition-delay: 0s }
+  .fade-network .is-open .researcher-view { opacity: 1; transition: opacity 280ms ease-out 160ms }
+  .draw:not(.fade-network) .researcher-mask {
     position: absolute;
     top: calc(var(--origin-y) - var(--mask-radius));
     left: calc(50% - var(--mask-radius));
@@ -83,14 +117,11 @@ canvas, figure, .dot-track { display: none; margin: 0 }
     transform: scale(0);
     will-change: transform;
   }
-  .draw #researchers .researcher-view {
+  .draw:not(.fade-network) #researchers .researcher-view {
     position: absolute;
     top: calc(var(--mask-radius) - var(--origin-y));
     left: calc(50% - var(--stage-width) / 2);
     width: var(--stage-width);
-    height: 100lvh;
-    padding-inline: var(--inset);
-    border-image: none;
     transform-origin: 50% var(--origin-y);
     will-change: transform;
   }
