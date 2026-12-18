@@ -55,6 +55,9 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   min-height: 0;
 }
 .draw .scale-view canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
+@media (min-width: 701px) and (pointer: fine) {
+  .draw #output canvas { width: 88%; height: 88%; place-self: center }
+}
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   /* Let the dot stick at the canvas center as the dark panel moves past it. */
   .draw .dot-track { height: calc(81px + 100svh); margin-bottom: -100svh }
