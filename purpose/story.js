@@ -2,8 +2,9 @@
 // continue only until their nodes settle.
 const story = document.querySelector('.story');
 const firstDot = document.querySelector('.first-dot');
-const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
+const nativeScroll = CSS.supports('animation-timeline: scroll(root block)') &&
+  CSS.supports('animation-range: 1px 2px');
 const researchers = document.querySelector('#researchers');
 const researcherStage = researchers.querySelector('.researcher-stage');
 const circle = researcherStage.querySelector('.researcher-circle');
@@ -258,14 +259,18 @@ let lastGrowth;
 function revealResearchers(growth) {
   if (growth === lastGrowth) return;
   lastGrowth = growth;
-  const scale = growth ? mix(page.dotRatio, 1, growth) : 0;
-  circle.style.transform = `scale(${scale})`;
+  if (!nativeScroll) {
+    const scale = growth ? mix(page.dotRatio, 1, growth) : 0;
+    circle.style.transform = `scale(${scale})`;
+  }
 
   // The fade runs on its own after the circle fills the viewport. A small
   // buffer on the way back keeps tiny changes in scroll from restarting it.
-  const open = growth === 1 || (growth > .96 && researchers.classList.contains('is-open'));
+  const wasOpen = researchers.classList.contains('is-open');
+  const open = growth === 1 || (growth > .96 && wasOpen);
+  if (open === wasOpen && researchers.inert === !open) return;
   researchers.classList.toggle('is-open', open);
-  if (researchers.inert === open) researchers.inert = !open;
+  researchers.inert = !open;
 }
 
 let lastShare;
@@ -604,12 +609,12 @@ function countryGraph(cell, row) {
 
 const countries = [...document.querySelectorAll('#collaboration td')].map(countryGraph);
 
-const tables = chapters.slice(2).map(section => [...section.querySelectorAll('td')].map(cell => ({
+const charts = [...story.querySelectorAll('table')];
+const tables = charts.slice(1).map(table => [...table.querySelectorAll('td')].map(cell => ({
   cell, fraction: parseInt(cell.textContent, 10) / 100
 })));
 
 const flowers = document.querySelector('.flowers');
-const charts = chapters.slice(1).map(section => section.querySelector('table'));
 let page;
 
 // Measure layout separately from scrolling. The pinned panel is 100svh,
@@ -626,11 +631,13 @@ function measurePage() {
   // Include the outline in the starting radius, just as drawShare does.
   const pitch = sharePitch(outputCanvas.clientWidth, outputCanvas.clientHeight, 1);
   const dotRadius = .31 * pitch + Math.max(1, pitch * .034) / 2;
+  const networkTop = top(researchers);
+  const handoff = researchers.offsetHeight - stageHeight;
   page = {
     height, visible: Math.max(height, stageHeight), dpr: devicePixelRatio,
     talent: top(talent), output: top(output), outputEnd: top(output) + output.offsetHeight,
-    network: top(researchers), handoff: researchers.offsetHeight - stageHeight,
-    end: top(researchers) + researchers.offsetHeight, flowers: top(flowers),
+    network: networkTop, end: networkTop + researchers.offsetHeight, flowers: top(flowers),
+    expandStart: networkTop + handoff * .04, expandTravel: Math.max(1, handoff * .62),
     field: scaleCanvas.getBoundingClientRect(),
     dotRatio: dotRadius / radius,
     plotSize: network.clientWidth,
@@ -642,6 +649,13 @@ function measurePage() {
   researcherStage.style.setProperty('--inset', `${panel.left}px`);
   circle.style.setProperty('--origin-y', `${y}px`);
   circle.style.setProperty('--diameter', `${2 * radius}px`);
+  if (nativeScroll) {
+    // Absolute scroll offsets stay fixed while Safari moves its toolbars.
+    const at = t => `${page.expandStart + t * page.expandTravel}px`;
+    circle.style.setProperty('--dot-ratio', page.dotRatio);
+    circle.style.animationRange = `${at(0)} ${at(1)}`;
+    output.style.setProperty('--exit-range', `${at(.085)} ${at(.26)}`);
+  }
   lastShare = lastGrowth = undefined;
   requestDraw();
 }
@@ -664,12 +678,11 @@ function render() {
     drawTalent(still.matches ? 1 : clamp((y - page.talent) / (page.output - page.talent - height)));
   }
 
-  const travel = (y - page.network) / Math.max(1, page.handoff);
-  const growth = still.matches ? 1 : smooth((travel - .04) / .62);
+  const growth = still.matches ? 1 : smooth((y - page.expandStart) / page.expandTravel);
   if (y + visible >= page.output && y < page.outputEnd) {
     const progress = still.matches ? 1 : clamp((y - page.output) / (page.network - page.output));
     // Clear the outgoing text before the growing circle reaches the lines.
-    const fade = still.matches ? 1 : 1 - smooth((growth - .02) / .15);
+    const fade = still.matches || nativeScroll ? 1 : 1 - smooth((growth - .02) / .15);
     setReveal(output, smooth((progress - .87) / .09) * fade);
     drawShare(Math.min(progress, .85));
   }
@@ -696,6 +709,7 @@ function render() {
 }
 
 document.body.classList.add('draw');
+document.body.classList.toggle('native-scroll', nativeScroll);
 measurePage();
 const resize = new ResizeObserver(measurePage);
 for (const element of [document.querySelector('header'), document.querySelector('.cover'),

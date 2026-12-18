@@ -106,6 +106,24 @@ canvas, figure, .dot-track { display: none; margin: 0 }
     will-change: transform;
     pointer-events: none;
   }
+  /* Use the root scroll offset even when the browser toolbar is moving. */
+  .native-scroll .researcher-circle,
+  .native-scroll #output :is(h2, figcaption) {
+    animation: expand-dot auto cubic-bezier(.333333, 0, .666667, 1) forwards;
+    animation-timeline: scroll(root block);
+  }
+  .native-scroll #output :is(h2, figcaption) {
+    animation-name: exit-share;
+    animation-range: var(--exit-range);
+  }
+  @keyframes expand-dot {
+    from { transform: scale(var(--dot-ratio)) }
+    to { transform: scale(1) }
+  }
+  @keyframes exit-share {
+    from { opacity: 1; transform: translateY(0) }
+    to { opacity: 0; transform: translateY(10px) }
+  }
 }
 @media (max-width: 700px), (pointer: coarse) {
   .draw { --handoff: 60svh }
@@ -168,10 +186,8 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   box-shadow: 0 2px 12px #0003;
 }
 .story :is(h2, h3) { font-size: clamp(36px, 4.5vw, 90px) }
-#insights { max-width: 28ch; margin-inline: auto; text-align: center; padding-top: 10svh }
-@media (min-width: 701px) and (min-height: 501px) and (prefers-reduced-motion: no-preference) {
-  .draw #collaboration { min-height: 72svh }
-}
+#insights { grid-template-columns: 1fr; text-align: center }
+#insights h2 { max-width: 25ch; margin-inline: auto }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
 .more { margin-top: 30px }
@@ -236,13 +252,13 @@ table { margin: 0; table-layout: fixed }
   z-index: -1;
   width: 36%;
   aspect-ratio: 1;
-  background: var(--paper);
+  background: var(--night);
   border-radius: 50%;
   border: 1px solid currentColor;
 }
-.draw #collaboration tr:last-child td { color: white }
+.draw #collaboration tr:last-child td { color: var(--night) }
 .draw #collaboration tr:last-child td::before { background: var(--ink); border-color: var(--ink) }
-.ending { text-align: center; padding: 4svh 0 15svh }
+.ending { text-align: center; padding: 10svh 0 15svh }
 .flowers { display: flex; gap: 3vw; justify-content: center; margin: 22px 0 44px }
 .flowers img { width: min(12vw, 105px) }
 .ending h2 { font-size: clamp(36px, 4.5vw, 80px); max-width: 24ch; margin-inline: auto }
