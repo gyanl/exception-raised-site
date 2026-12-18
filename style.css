@@ -105,10 +105,7 @@ nav a[aria-current]::before {
   inset: -.44em -.82em;
   background: var(--night);
 }
-@media (max-width: 700px) {
-  nav { padding-inline: .82em; margin-block: 6px }
-}
-.contact { margin-left: clamp(20px, 2.6vw, 50px); gap: 5px }
+.contact { gap: 5px }
 /* Phosphor Regular controls inherit the link color. */
 .contact::after, .explore::after, .more::after, .back::before, summary::after {
   content: "";
@@ -382,12 +379,13 @@ th { font-weight: 500 }
 }
 @media (max-width: 700px) {
   body { font-size: 17px }
-  header { padding: 19px 0 16px; flex-wrap: wrap; row-gap: 21px }
-  .brand { font-size: 22px; gap: 6px }
-  .brand img { width: 26px }
-  nav { order: 3; width: 100%; justify-content: space-between }
-  nav, .contact { font-size: 16px }
-  .contact { margin-left: 0; gap: 3px }
+  header { padding: 18px 0 8px; flex-direction: column; gap: 10px }
+  .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
+  .brand img { width: 34px }
+  nav { width: min(100%, 430px); justify-content: space-between; gap: 0; font-size: clamp(14px, 4.25vw, 17px) }
+  nav a { display: flex; align-items: center; min-height: 44px; padding-inline: .4em }
+  nav a[aria-current]::before { inset: 5px -.18em }
+  .contact { font-size: inherit; gap: 3px }
   footer { font-size: 16px }
   .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
   .network { --size: 11.5vw; width: 86%; height: clamp(205px, 31svh, 300px); margin-bottom: 46px }
