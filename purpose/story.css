@@ -350,14 +350,20 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   justify-content: center;
   width: fit-content;
   margin: auto;
-  padding: 10px 0;
-  gap: 6px;
+  padding: 9px 15px;
+  border-radius: var(--radius);
+  background: var(--stone);
   font: inherit;
   font-feature-settings: inherit;
   letter-spacing: normal;
 }
-.chart summary:hover { color: var(--blue) }
-.dark .chart summary:hover { color: #a9c4ff }
+.chart summary::after { content: none }
+.dark .chart summary { background: #ffffff14 }
+.chart summary:is(:hover, :focus-visible), .chart details[open] summary {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 13%, var(--surface));
+}
+.chart details[open] summary { margin-bottom: 12px }
 .chart details p { max-width: 46ch; margin: 0 auto 8px; text-wrap: pretty }
 .chart table { margin: 0; font-size: 16px }
 .chart .india { --accent: var(--blue) }
@@ -385,23 +391,28 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   font-feature-settings: var(--serif-sets);
   letter-spacing: -.035em;
 }
-.draw #retention tbody {
+.draw :is(#retention, #opportunity) tbody {
+  --column-height: clamp(160px, 55cqw, 325px);
   display: grid;
+}
+.draw #retention tbody {
   grid-template-columns: repeat(5, 1fr);
   align-content: center;
 }
 .draw #retention tr { display: flex; flex-direction: column-reverse; justify-content: end; gap: 12px }
 .draw #retention th { line-height: 1.15; min-height: 2.3em; align-self: center }
 .draw #retention td { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px }
-.draw #retention svg { height: clamp(160px, 55cqw, 325px); width: 100% }
+.draw #retention svg { height: var(--column-height); width: 100% }
 .draw #opportunity tbody {
-  display: grid;
+  /* Match the outer edges of the 4 × 25 columns centered at 10% and 90%. */
+  padding-inline: calc(10cqw - var(--column-height) * 2 / 25);
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 12px;
+  gap: 26px 10cqw;
 }
 .draw #opportunity tr {
   position: relative;
-  min-height: clamp(120px, 35cqw, 188px);
+  align-self: start;
+  padding-top: calc(100% + 12px);
   display: flex;
   justify-content: center;
   align-items: end;
@@ -412,7 +423,8 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   left: 0;
   top: 0;
   width: 100%;
-  height: calc(100% - 1.1em - 12px);
+  height: auto;
+  aspect-ratio: 1;
 }
 .draw #opportunity th { line-height: 1.2; padding-bottom: .18em }
 .draw #collaboration tbody { display: flex; justify-content: center; flex-wrap: wrap; align-content: space-evenly; row-gap: 10px }
