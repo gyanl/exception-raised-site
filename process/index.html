@@ -67,10 +67,23 @@
   </main>
 
   <footer>
-    <p><a href="mailto:community@exceptionraised.com">community@exceptionraised.com</a></p>
-    <a href="https://twitter.com/except_raised" class="social" title="Twitter"><img src="../icons/twitter-logo-fill.svg" alt="Twitter"></a>
-    <a href="https://linkedin.com/company/exception-raised" class="social" title="LinkedIn"><img src="../icons/linkedin-logo-fill.svg" alt="LinkedIn"></a>
-    <a href="https://substack.com/@exceptionraised" class="social" title="Substack"><img src="../icons/substack.svg" alt="Substack"></a>
+    <address>
+      <a href="mailto:community@exceptionraised.com">community@exceptionraised.com</a>
+      <span>Bengaluru, Karnataka, India</span>
+    </address>
+    <div class="socials">
+      <a href="https://twitter.com/except_raised" class="social" title="Twitter"><img src="../icons/twitter-logo-fill.svg" alt="Twitter"></a>
+      <a href="https://linkedin.com/company/exception-raised" class="social" title="LinkedIn"><img src="../icons/linkedin-logo-fill.svg" alt="LinkedIn"></a>
+      <a href="https://substack.com/@exceptionraised" class="social" title="Substack"><img src="../icons/substack.svg" alt="Substack"></a>
+    </div>
+    <button class="signup" popovertarget="newsletter">Subscribe to our newsletter</button>
+    <div id="newsletter" popover aria-label="Exception Raised newsletter">
+      <button popovertarget="newsletter" popovertargetaction="hide" aria-label="Close newsletter signup">
+        <img src="../icons/x.svg" alt="">
+      </button>
+      <iframe loading="lazy" src="https://exceptionraised.substack.com/embed" title="Subscribe to the Exception Raised newsletter"></iframe>
+      <a href="https://exceptionraised.substack.com/subscribe">Open on Substack</a>
+    </div>
   </footer>
 </body>
 </html>

@@ -166,8 +166,35 @@ function highlight(event) {
   requestDraw();
 }
 
-const tables = chapters.slice(3).map(section => [...section.querySelectorAll('td')].map(cell => ({
-  cell, fraction: parseInt(cell.textContent, 10) / (cell.textContent.includes('%') ? 100 : 10)
+// One ring per researcher, with one connected dot per domestic collaborator.
+// The existing numeric table is the source for both the diagram and its label.
+const hubs = [...document.querySelectorAll('#collaboration td')].map(cell => {
+  const count = Number(cell.textContent);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '-50 -50 100 100');
+  svg.setAttribute('aria-hidden', 'true');
+  const spokes = Array.from({length: count}, (_, i) => {
+    const group = document.createElementNS(svg.namespaceURI, 'g');
+    group.setAttribute('transform', 'rotate(' + (i + .5) * 360 / count + ')');
+    group.innerHTML = '<path d="M0 0V-43" stroke="currentColor"/><circle cy="-43" r="4.2"/>';
+    svg.append(group);
+    return group;
+  });
+  cell.prepend(svg);
+  return spokes;
+});
+
+function drawCollaborators(progress) {
+  hubs.forEach((spokes, row) => {
+    spokes.forEach((group, i) => {
+      const grow = smooth((progress - row * .055 - i * .022) / .57);
+      group.style.scale = grow;
+    });
+  });
+}
+
+const tables = chapters.slice(4).map(section => [...section.querySelectorAll('td')].map(cell => ({
+  cell, fraction: parseInt(cell.textContent, 10) / 100
 })));
 
 function render() {
@@ -187,7 +214,8 @@ function render() {
     const progress = still.matches ? 1 : clamp((innerHeight - rect.top) / Math.min(innerHeight * .42, rect.height * .85));
     if (i < 2) drawField(canvas, progress, i === 1);
     else if (i === 2) drawGraph(progress);
-    else tables[i - 3].forEach(({cell, fraction}, row) => {
+    else if (i === 3) drawCollaborators(progress);
+    else tables[i - 4].forEach(({cell, fraction}, row) => {
       cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
     });
   });

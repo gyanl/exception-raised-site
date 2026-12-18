@@ -73,7 +73,7 @@ table { margin: 0; table-layout: fixed }
 .story th { width: 32% }
 .story td, .story th { padding-block: 22px; font-size: clamp(16px, 1.35vw, 24px) }
 .draw td { position: relative }
-.draw td::before {
+.draw :is(#retention, #opportunity) td::before {
   content: "";
   position: absolute;
   left: 0;
@@ -85,7 +85,7 @@ table { margin: 0; table-layout: fixed }
   transform-origin: left;
   transform: scaleX(var(--fill));
 }
-.draw td::after {
+.draw :is(#retention, #opportunity) td::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -98,6 +98,42 @@ table { margin: 0; table-layout: fixed }
 }
 .draw tr:last-child td::after { width: 15px; height: 15px }
 .draw tr:last-child th { font-family: var(--body) }
+.draw #collaboration table { display: block; container-type: inline-size }
+.draw #collaboration caption { display: block; text-align: center; padding-bottom: 8cqw }
+.draw #collaboration tbody { display: flex; justify-content: center; flex-wrap: wrap; row-gap: 6cqw }
+.draw #collaboration tr {
+  flex: 0 0 33.33%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: end;
+  gap: 12px;
+  border: 0;
+}
+.draw #collaboration th { padding: 0; text-align: center; width: 100%; font-size: clamp(13px, 3.5cqw, 21px) }
+.draw #collaboration td {
+  isolation: isolate;
+  width: 26cqw;
+  aspect-ratio: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(13px, 4cqw, 28px);
+  font-weight: 500;
+}
+.draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--ink); fill: currentColor }
+.draw #collaboration td::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 36%;
+  aspect-ratio: 1;
+  background: white;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.draw #collaboration tr:last-child td { color: white }
+.draw #collaboration tr:last-child td::before { background: var(--ink); border-color: var(--ink) }
 .ending { text-align: center; padding-bottom: 15svh }
 .ending::before { content: ""; display: block; width: 1px; height: 13svh; background: #111; margin: 0 auto }
 .flowers { display: flex; gap: 3vw; justify-content: center; margin: 22px 0 44px }

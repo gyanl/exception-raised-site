@@ -19,6 +19,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Timeless Serif";
+  src: url("fonts/TimelessSerif-RegularItalic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --heading: "Timeless Serif", Georgia, serif;
   --paper: #fcfbf7;
@@ -93,7 +101,37 @@ nav a[aria-current]::before {
 summary::after { --icon: url("icons/plus.svg") }
 details[open] summary::after { --icon: url("icons/minus.svg") }
 footer { padding: 32px 0 44px; border-top: 1px solid var(--ink); gap: 6px; font-size: 16px }
-footer p { margin: 0 auto 0 0 }
+footer address { display: grid; gap: 8px; margin-right: auto; font-style: normal }
+footer address span { font-size: 15px; color: #565550 }
+.socials { display: flex; gap: 3px; margin-right: 24px }
+footer button { font: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
+.signup { color: white; background: var(--ink); border-radius: 30px; padding: 14px 22px }
+.signup:hover { background: #204cf6 }
+#newsletter {
+  width: min(480px, 94vw);
+  padding: 0 0 24px;
+  border: 0;
+  border-radius: 16px;
+  text-align: center;
+}
+#newsletter::backdrop { background: #0007 }
+#newsletter button { position: absolute; right: 4px; top: 4px; padding: 11px; width: 44px }
+#newsletter iframe { width: 100%; height: 340px; border: 0; display: block }
+#newsletter a { font-size: 14px; text-decoration: underline }
+@supports not selector(:popover-open) {
+  .signup { display: none }
+  #newsletter iframe, #newsletter button { display: none }
+  #newsletter { width: auto; padding: 0 }
+}
+@media (max-width: 800px) {
+  footer { flex-wrap: wrap; row-gap: 22px }
+  footer address { width: 100%; overflow-wrap: anywhere }
+  .socials { margin-right: auto; margin-left: -10px }
+}
+@media (max-width: 480px) {
+  footer { flex-direction: column; align-items: start }
+  #newsletter iframe { height: 375px }
+}
 .social { width: 44px; height: 44px; display: grid; place-items: center }
 .social img { width: 26px; transition: transform .2s }
 .social img[alt="Substack"] { width: 19px }
@@ -233,7 +271,7 @@ article img { width: 100%; aspect-ratio: 1; object-fit: cover }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { font-size: 17px }
 blockquote { margin: 0; border-left: 1px solid var(--rule); padding-left: 2.5vw }
-blockquote p { margin: 0; font: 400 clamp(24px, 2.05vw, 32px)/1.22 var(--body); letter-spacing: -.025em }
+blockquote p { margin: 0; font: italic 400 clamp(25px, 2.2vw, 38px)/1.2 var(--heading); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
 table { border-collapse: collapse; width: 100%; margin-top: 30px; font-variant-numeric: tabular-nums }
@@ -265,8 +303,7 @@ th { font-weight: 500 }
   nav { order: 3; width: 100%; justify-content: space-between }
   nav, .contact { font-size: 16px }
   .contact { margin-left: 0; gap: 3px }
-  footer { flex-wrap: wrap; gap: 6px; font-size: 15px }
-  footer p { width: 100%; font-size: 18px; overflow-wrap: anywhere }
+  footer { font-size: 16px }
   .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
   .network { --size: 11.5vw; width: 86%; height: clamp(205px, 31svh, 300px); margin-bottom: 46px }
   .strand:nth-child(even) { display: none }
