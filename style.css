@@ -1,7 +1,7 @@
 @font-face {
-  font-family: "Readex Pro";
-  src: url("fonts/ReadexPro.woff2") format("woff2");
-  font-weight: 160 700;
+  font-family: "Work Sans";
+  src: url("fonts/WorkSans.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -31,9 +31,10 @@
   --heading: "Timeless Serif", Georgia, serif;
   --paper: #fcfbf7;
   --ink: #161615;
+  --copy: #48484a;
   --night: #303032;
   --radius: 9px;
-  --body: "Readex Pro", Arial, sans-serif;
+  --body: "Work Sans", Arial, sans-serif;
   --gutter: clamp(20px, 3.3vw, 72px);
   scroll-behavior: smooth;
 }
@@ -45,7 +46,7 @@ body {
   color: var(--ink);
   background: var(--paper);
   font: 18px/1.52 var(--body);
-  letter-spacing: -.018em;
+  letter-spacing: -.025em;
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: #fdd1e8; color: black }
@@ -57,12 +58,14 @@ h1 { font-size: clamp(40px, 5vw, 86px); line-height: 1.015; letter-spacing: -.03
 h2 { font-size: clamp(30px, 3vw, 52px) }
 h3 { font-size: 31px }
 p { margin: .9em 0 0 }
+p, .grants :is(li, dd), .notes { color: var(--copy) }
+p a:not(:hover), blockquote p { color: var(--ink) }
 main, header, footer { max-width: 1640px; margin: 0 auto }
 header, footer, nav, .brand, .contact, .explore {
   display: flex;
   align-items: center;
   font: 400 17px/1.2 var(--body);
-  letter-spacing: -.023em;
+  letter-spacing: -.025em;
 }
 header { padding: 26px 0 }
 header a, footer a, .explore { text-decoration: none }
@@ -106,6 +109,8 @@ summary::after { --icon: url("icons/plus.svg") }
 details[open] summary::after { --icon: url("icons/minus.svg") }
 /* Extend each band to the viewport edges while retaining the content grid. */
 .dark, footer, .portfolio article:nth-of-type(even) {
+  --ink: var(--paper);
+  --copy: #dadadd;
   color: var(--paper);
   background-color: var(--night);
   border-image: linear-gradient(var(--night), var(--night)) fill 0 / / 0 100vw;
@@ -117,7 +122,7 @@ footer address { display: grid; gap: 8px; margin-right: auto; font-style: normal
 footer address span { font-size: 15px; color: #c3c2bb }
 .socials { display: flex; gap: 3px; margin-right: 24px }
 footer button { font: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
-.signup { color: var(--ink); background: var(--paper); padding: 14px 22px }
+.signup { color: var(--night); background: var(--paper); padding: 14px 22px }
 .signup:hover { background: #204cf6; color: white }
 #newsletter {
   width: min(480px, 94vw);
@@ -219,7 +224,7 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
 #approach ol, .process ul { display: grid; grid-template-columns: repeat(4, 1fr) }
 #approach ol { text-align: left; margin-top: clamp(54px, 6vw, 94px); gap: 4vw }
 #approach img { width: 68px; margin-bottom: 36px }
-#approach p { color: #d9d8d2; font-size: 17px; max-width: 35ch }
+#approach p { font-size: 17px; max-width: 35ch }
 .more { font: 22px var(--body) }
 
 #grantees { padding-block: clamp(56px, 7vw, 112px) }
@@ -249,7 +254,7 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
 :is(#grantees, article) img[src$="/tkc.jpeg"] { object-fit: contain; background: black }
 #grantees a:hover img { transform: scale(1.04) }
 #grantees h3 { font-size: clamp(23px, 2vw, 33px) }
-#grantees p { margin-top: 7px; font-size: 15px; line-height: 1.38; color: #565550 }
+#grantees p { margin-top: 7px; font-size: 15px; line-height: 1.38 }
 @media (min-width: 701px) and (max-width: 1080px) {
   #grantees a { flex-direction: column; align-items: flex-start }
   #grantees img { width: min(100%, 200px) }
