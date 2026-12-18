@@ -1,0 +1,44 @@
+.layout-switch {
+  position: fixed; z-index: 5; bottom: max(12px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  display: flex; padding: 4px; background: white; border-radius: 10px; box-shadow: 0 3px 20px #18181826;
+}
+.layout-switch a { padding: 9px clamp(8px,2vw,16px); color: var(--ink); font-size: 14px; text-decoration: none; border-radius: 7px }
+.layout-switch a[aria-current] { background: var(--night); color: white }
+body:has(.layout-switch) footer { padding-bottom: 100px }
+.grantees main:is(.gallery,.journal,.index) { max-width: 1140px }
+.grantees main:is(.gallery,.journal,.index) article { scroll-margin-top: 40px }
+.people a { text-decoration: none; font-family: var(--heading); letter-spacing: -.035em; line-height: 1.1 }
+.people [aria-current] { color: #204cf6 }
+.gallery .people { display: grid; grid-template-columns: repeat(3,1fr); gap: 60px 16px }
+.gallery .people a { display: grid; justify-items: center; gap: 18px; font-size: clamp(23px,2.25vw,34px); align-content: start }
+.gallery .people a:is(:hover,[aria-current]) .portrait { outline: 2px solid #204cf6; outline-offset: 6px }
+.gallery article { margin-top: 72px; background: var(--stone); padding-inline: var(--gutter); border-radius: var(--radius) }
+.gallery article[hidden] { display: none }
+.gallery article div { max-width: 680px }
+.gallery article a { margin-top: 10px }
+.journal article { grid-template-columns: 1fr 1fr; column-gap: 7vw; text-align: left; justify-items: start }
+.journal article div { grid-column: 1 }
+.journal article div p, .index article div p { text-wrap: pretty }
+.journal blockquote { width: 100%; padding: 40px; align-self: stretch; grid-area: 1 / 2 / 3 / 3; background: var(--stone); display: grid; gap: 32px; justify-items: center; align-content: center; text-align: center; border-radius: var(--radius) }
+.journal blockquote img { width: 76px }
+.journal blockquote p { font-size: clamp(24px,2.1vw,32px) }
+.journal article:nth-of-type(even) :is(.portrait,div) { grid-column: 2 }
+.journal article:nth-of-type(even) blockquote { grid-column: 1; background: var(--night); --ink: var(--paper) }
+.grantees main.index { display: grid; grid-template-columns: 35% 1fr; gap: 0 6%; text-align: left }
+.index h1 { grid-column: 1 / -1 }
+.index .people { grid-row: 2 / span 9; align-self: start; position: sticky; top: 7vh; max-height: 86vh; overflow-y: auto; display: grid; gap: min(2.2vh,22px); font-size: clamp(22px,2vw,30px) }
+.index .people [aria-current] { font-family: var(--display); font-style: italic }
+.index article { grid-column: 2; justify-items: start; padding-top: 0; padding-bottom: 100px }
+.index article:last-child { padding-bottom: 0 }
+.index blockquote { padding-left: 22px; border-left: 3px solid #204cf6 }
+@media(max-width:760px) {
+  .gallery .people { grid-template-columns: 1fr 1fr; gap: 36px 14px }
+  .gallery .people a:last-child { grid-column: 1 / -1 }
+  .gallery .portrait { max-width: 100% }
+  .journal article { display: flex; flex-direction: column; align-items: center; text-align: center }
+  .journal blockquote { max-width: none; padding: 26px; gap: 18px }
+  .journal blockquote img { width: 54px }
+  .grantees main.index { display: block }
+  .index .people { position: static; max-height: none; margin-bottom: 62px; gap: 14px; text-align: center }
+  .index article { padding-bottom: 64px }
+}
