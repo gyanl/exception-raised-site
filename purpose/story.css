@@ -189,8 +189,23 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   box-shadow: 0 2px 12px #0003;
 }
 .story :is(h2, h3) { font-size: clamp(36px, 4.5vw, 90px) }
-#insights { grid-template-columns: 1fr; text-align: center }
+#insights {
+  grid-template-columns: 1fr;
+  align-content: center;
+  gap: clamp(26px, 4svh, 52px);
+  text-align: center;
+}
 #insights h2 { max-width: 25ch; margin-inline: auto }
+.insight-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .18em;
+  font: 400 clamp(48px, 4.25vw, 76px)/1 var(--heading);
+  font-feature-settings: "ss19";
+}
+.insight-links a { text-decoration: none }
+.insight-links span { font-size: .65em }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
 .more { margin-top: 30px }
