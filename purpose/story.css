@@ -68,10 +68,10 @@ canvas, figure { display: none; margin: 0 }
 #researchers figcaption { min-height: 2.5em }
 .story h2 { font-size: clamp(36px, 4.5vw, 90px) }
 #output h2 { font-size: clamp(72px, 8vw, 160px); line-height: 1 }
-.copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 14px var(--body) }
-.purpose main p { font: clamp(21px, 1.85vw, 32px)/1.36 var(--body); max-width: 32ch }
+.copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
+.purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
 .more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }
-figcaption, caption { font: 400 clamp(16px, 1.35vw, 24px)/1.22 var(--body); text-align: center; text-wrap: balance }
+figcaption, caption { font: 500 clamp(16px, 1.35vw, 24px)/1.22 var(--body); font-feature-settings: var(--sans-sets); text-align: center; text-wrap: balance }
 caption { text-align: left; padding-bottom: 28px }
 table { margin: 0; table-layout: fixed }
 .story th { width: 32% }

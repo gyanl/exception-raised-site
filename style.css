@@ -20,9 +20,9 @@
 }
 
 @font-face {
-  font-family: "Timeless Serif";
-  src: url("fonts/TimelessSerif-Medium.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "Timeless Serif Text";
+  src: url("fonts/TimelessSerif-TextRegular.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -35,7 +35,10 @@
 }
 
 :root {
-  --heading: "Timeless Serif", Georgia, serif;
+  --heading: "Timeless Serif Text", Georgia, serif;
+  --display: "Timeless Serif", Georgia, serif;
+  --serif-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14", "ss15", "ss16", "ss17", "ss18", "ss19", "ss20";
+  --sans-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14";
   --paper: #fcfbf7;
   --ink: #161615;
   --copy: #48484a;
@@ -52,14 +55,15 @@ body {
   padding: 0 var(--gutter);
   color: var(--ink);
   background: var(--paper);
-  font: 18px/1.52 var(--body);
+  font: 500 18px/1.52 var(--body);
+  font-feature-settings: var(--sans-sets);
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: #fdd1e8; color: black }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px }
 a:hover { color: #204cf6 }
 img { display: block; max-width: 100% }
-h1, h2, h3, summary, dt { font-family: var(--heading); font-weight: 500; margin: 0; line-height: 1.08; letter-spacing: -.03em; word-spacing: .025em; text-wrap: balance }
+h1, h2, h3, summary, dt { font-family: var(--heading); font-weight: 400; font-feature-settings: var(--serif-sets); margin: 0; line-height: 1.08; letter-spacing: -.03em; word-spacing: .025em; text-wrap: balance }
 h1 { font-size: clamp(40px, 5vw, 86px); line-height: 1.015; letter-spacing: -.036em; word-spacing: .025em }
 h2 { font-size: clamp(30px, 3vw, 52px) }
 h3 { font-size: 31px }
@@ -70,11 +74,12 @@ main, header, footer { max-width: 1640px; margin: 0 auto }
 header, footer, nav, .brand, .contact, .explore {
   display: flex;
   align-items: center;
-  font: 400 17px/1.2 var(--body);
+  font: 500 17px/1.2 var(--body);
+  font-feature-settings: var(--sans-sets);
 }
 header { padding: 26px 0 }
 header a, footer a, .explore { text-decoration: none }
-.brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--heading); letter-spacing: -.035em; word-spacing: .025em }
+.brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--display); letter-spacing: -.035em; word-spacing: .025em }
 .brand img { width: 32px; transition: transform .5s }
 .brand:hover img { transform: rotate(72deg) }
 nav { gap: clamp(20px, 2.6vw, 50px) }
@@ -120,13 +125,34 @@ details[open] summary::after { --icon: url("icons/minus.svg") }
   background-color: var(--night);
   border-image: linear-gradient(var(--night), var(--night)) fill 0 / / 0 100vw;
 }
-.dark a:hover, footer address a:hover { color: #a9c4ff }
+.dark a:hover, footer .footer-group a:hover, .footer-wordmark:hover { color: #a9c4ff }
 
-footer { padding: clamp(42px, 5vw, 76px) 0; gap: 6px; font-size: 16px }
-footer address { display: grid; gap: 8px; margin-right: auto; font-style: normal }
-footer address span { font-size: 15px; color: #c3c2bb }
-.socials { display: flex; gap: 3px; margin-right: 24px }
-footer button { font: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
+footer {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 2fr 1.85fr;
+  align-items: start;
+  gap: clamp(62px, 8vw, 128px) 4vw;
+  padding: clamp(68px, 7vw, 116px) 0 clamp(56px, 6vw, 100px);
+  font-size: 16px;
+}
+.footer-group { display: grid; justify-items: start; gap: 14px }
+.footer-group h2 { margin-bottom: 10px; font-size: clamp(26px, 2.25vw, 38px) }
+.footer-group p { margin: 0; line-height: 1.45; max-width: 30ch }
+.footer-group address { display: grid; gap: 14px; font-style: normal; overflow-wrap: anywhere }
+.socials { display: flex; gap: 3px; margin-left: -10px }
+.footer-wordmark {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24em;
+  font: 400 min(10vw, 174px)/1 var(--display);
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.footer-wordmark img { width: .95em; filter: invert(1) }
+footer .signup { margin-top: 8px }
+footer button { font: inherit; font-feature-settings: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
 .signup { color: var(--night); background: var(--paper); padding: 14px 22px }
 .signup:hover { background: #204cf6; color: white }
 #newsletter {
@@ -145,13 +171,13 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
   #newsletter iframe, #newsletter button { display: none }
   #newsletter { width: auto; padding: 0 }
 }
-@media (max-width: 800px) {
-  footer { flex-wrap: wrap; row-gap: 22px }
-  footer address { width: 100%; overflow-wrap: anywhere }
-  .socials { margin-right: auto; margin-left: -10px }
+@media (max-width: 1080px) {
+  footer { grid-template-columns: 1fr 1fr; gap: 52px 8vw }
 }
-@media (max-width: 480px) {
-  footer { flex-direction: column; align-items: start }
+@media (max-width: 650px) {
+  footer { grid-template-columns: 1fr 1.4fr; gap: 42px 20px; padding-top: 52px }
+  .footer-group:nth-child(n+3) { grid-column: 1 / -1 }
+  .footer-group h2 { margin-bottom: 4px }
   #newsletter iframe { height: 375px }
 }
 .social { width: 44px; height: 44px; display: grid; place-items: center }
@@ -230,7 +256,7 @@ footer button { font: inherit; letter-spacing: inherit; cursor: pointer; backgro
 #approach ol { text-align: left; margin-top: clamp(54px, 6vw, 94px); gap: 4vw }
 #approach img { width: 68px; margin-bottom: 36px }
 #approach p { font-size: 17px; max-width: 35ch }
-.more { font: 22px var(--body) }
+.more { font: 500 22px var(--body); font-feature-settings: var(--sans-sets) }
 
 #grantees { padding-block: clamp(56px, 7vw, 112px) }
 #grantees h2 { text-align: center }
@@ -274,7 +300,7 @@ body:where(:not(.home, .purpose)) h1 { text-align: center; margin: 0 auto clamp(
 main > img { width: 76px; margin: 0 auto 26px }
 :is(.process, .grants) main { max-width: 780px }
 :is(.process, .grants) h2 { margin: 1.55em 0 .65em }
-.process ul { margin: 0; padding: 32px 0; gap: 36px 12px; text-align: center; font: 17px/1.2 var(--body) }
+.process ul { margin: 0; padding: 32px 0; gap: 36px 12px; text-align: center; font: 500 17px/1.2 var(--body); font-feature-settings: var(--sans-sets) }
 .process li img { width: 58px; margin: 0 auto 13px; transition: transform .4s }
 .process li:hover img { transform: rotate(36deg) }
 .process .dark, .grants .dark {
@@ -295,7 +321,7 @@ article img { --radius: 14px; width: 100%; aspect-ratio: 1; object-fit: cover }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { font-size: 17px }
 blockquote { margin: 0 }
-blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--heading); letter-spacing: -.025em }
+blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--display); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
 table { border-collapse: collapse; width: 100%; margin-top: 30px; font-variant-numeric: tabular-nums }

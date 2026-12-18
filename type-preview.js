@@ -23,9 +23,9 @@
     'Georgia': { weights: { Regular: 400, Bold: 700 } }
   };
   const roles = {
-    headings: { label: 'Headings', family: 'Timeless Serif', cut: 'Medium',
+    headings: { label: 'Headings', family: 'Timeless Serif Text', cut: 'Regular',
       selector: 'h1, h2, h3, dt, summary' },
-    body: { label: 'Body text', family: 'Timeless Sans', cut: 'Regular',
+    body: { label: 'Body text', family: 'Timeless Sans', cut: 'Medium',
       selector: 'body, header, nav, footer, .contact, .explore, .more, .process ul, .purpose main p, .copy small, figcaption, caption, th, td' }
   };
 
@@ -45,6 +45,7 @@
           <select aria-label="${label} font"></select>
           <select aria-label="${label} style"></select>
         </div>
+        <label><input type="checkbox" checked aria-label="${label} stylistic alternates"> All stylistic alternates</label>
       </fieldset>`).join('')}
     <div class="type-actions">
       <button type="button" id="type-reset">Reset</button>
@@ -81,16 +82,29 @@
     cut.disabled = cuts.length === 1;
   }
 
+  function featuresFor(file) {
+    if (file === 'TimelessSerifVF') return 'var(--serif-sets)';
+    if (file === 'TimelessSansVF') return 'var(--sans-sets)';
+    if (file === 'TimelessSerifItalicVF') return '"ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss09", "ss12", "ss13"';
+    if (file === 'LCT-Ciburial-Regular') return '"ss01", "ss02"';
+    return '';
+  }
+
   function apply() {
     const rules = [];
     for (const [id, role] of Object.entries(roles)) {
-      const {font, cut} = controls[id];
+      const {font, cut, alts} = controls[id];
       const name = font.value;
-      choices[id] = {family: name, cut: cut.value};
-      if (name === role.family && cut.value === role.cut) continue;
+      choices[id] = {family: name, cut: cut.value, alts: alts.checked};
       const family = families[name];
       const italic = cut.value.endsWith(' Italic');
       const file = italic ? family.italic : family.file;
+      const sets = featuresFor(file);
+      alts.parentElement.hidden = !sets;
+      if (name === role.family && cut.value === role.cut) {
+        if (!alts.checked) rules.push(`${role.selector} { font-feature-settings: normal !important }`);
+        continue;
+      }
       const weight = family.weights[cut.value.replace(' Italic', '')];
       const face = file ? 'Preview ' + id : name;
       const style = italic ? 'italic' : 'normal';
@@ -109,6 +123,7 @@
         font-weight: ${weight} !important;
         font-style: ${style} !important;
         font-variation-settings: ${axes} !important;
+        font-feature-settings: ${alts.checked && sets ? sets : 'normal'} !important;
       }`);
     }
     overrides.textContent = rules.join('\n');
@@ -126,6 +141,7 @@
     for (const [id, role] of Object.entries(roles)) {
       const {font} = controls[id];
       const value = values[id];
+      controls[id].alts.checked = value?.alts !== false;
       font.value = Object.hasOwn(families, value?.family) ? value.family : role.family;
       updateCuts(id, typeof value?.cut === 'string' ? value.cut : role.cut);
     }
@@ -134,7 +150,9 @@
 
   for (const id of Object.keys(roles)) {
     const [font, cut] = panel.querySelectorAll('#type-' + id + ' select');
-    controls[id] = {font, cut};
+    const alts = panel.querySelector('#type-' + id + ' input');
+    controls[id] = {font, cut, alts};
+    alts.onchange = apply;
     for (const name of Object.keys(families)) font.add(new Option(name, name));
     font.onchange = () => { updateCuts(id, cut.value); apply(); };
     cut.onchange = apply;
