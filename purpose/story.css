@@ -78,9 +78,13 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   }
   .draw #researchers .researcher-view {
     height: 100lvh;
-    padding-inline: var(--inset);
+    /* Match the outer padding to the row gap so both bands center exactly. */
+    padding: 1svh var(--inset);
+    gap: 1svh;
     border-image: none;
   }
+  /* Reserve room for a two-line heading and caption on short phones. */
+  .draw .researcher-plot { max-width: calc(100svh - 240px) }
   /* Grow a solid circle to the farthest corner. The graph is a separate
      stationary layer, so its pixels never need scaling or clipping. */
   .fade-network .researcher-stage::before {
@@ -152,7 +156,7 @@ canvas, figure, .dot-track { display: none; margin: 0 }
 #researchers .researcher-view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
+  place-items: center;
   text-align: center;
   gap: 3svh;
   padding: 2svh 0;
@@ -165,14 +169,14 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   position: relative;
   display: grid;
   min-width: 0;
-  width: min(90%, 56svh);
+  width: min(100%, 64svh);
   aspect-ratio: 1;
 }
 #researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: none }
 #researchers canvas + canvas { pointer-events: none }
-#researchers figcaption { align-self: end; color: var(--copy) }
+#researchers figcaption { color: var(--copy) }
 #researchers h2 { color: var(--ink); margin-bottom: 1.7svh; font-size: min(7.6svh, clamp(36px, 4.5vw, 90px)) }
-#researchers .more { align-self: start; margin: 0 }
+#researchers .more { margin: 0 }
 .researcher-label {
   position: absolute;
   pointer-events: none;
