@@ -240,28 +240,46 @@ function sharePitch(w, h, growth) {
   return Math.min(135, w / (2 + 10 * span), h / (2 + 8.5 * span));
 }
 
-// Expand from the center dot to the farthest corner of the pinned viewport.
-function expandDot(t) {
+// Reveal the network inside the expanding dot, then let it settle into the
+// next section once the dot reaches the corners of the pinned viewport.
+function revealResearchers() {
   const panel = output.firstElementChild;
-  if (!t) {
+  const bounds = researchers.getBoundingClientRect();
+  const t = still.matches ? 1 : clamp(1 - bounds.top / panel.offsetHeight);
+  const growth = smooth((t - .06) / .62);
+  researchers.classList.toggle('entering', t < 1);
+  researchers.inert = t < .74;
+  researchers.style.visibility = growth ? '' : 'hidden';
+  drawGraph?.(growth > 0 && bounds.bottom > 0 && bounds.top < innerHeight);
+
+  if (still.matches || !growth) {
     panel.style.removeProperty('--spread');
     panel.style.removeProperty('--reveal');
     return;
   }
-  const view = panel.getBoundingClientRect();
-  panel.style.setProperty('--bleed', `${-view.left}px`);
-  panel.style.setProperty('--reveal', 1 - smooth((t - .04) / .17));
   if (t === 1) {
     panel.style.setProperty('--spread', '150vmax');
+    panel.style.setProperty('--reveal', 0);
     return;
   }
+  const view = panel.getBoundingClientRect();
   const rect = outputCanvas.getBoundingClientRect();
   const unit = sharePitch(rect.width, rect.height, 1);
   const x = rect.left + rect.width / 2;
   const y = rect.top - view.top + rect.height / 2;
   const radius = Math.hypot(Math.max(x, document.documentElement.clientWidth - x), Math.max(y, view.height - y));
+  const spread = mix(unit * .31, radius + 1, growth);
+  const graphY = network.parentElement.getBoundingClientRect().top - bounds.top + network.clientHeight / 2;
+  const settle = smooth((t - .68) / .32);
+  const graphRadius = Math.min(spread * .92, network.clientWidth / 2 * clamp((t - .06) / .68));
+
+  panel.style.setProperty('--bleed', `${-view.left}px`);
+  panel.style.setProperty('--reveal', 1 - smooth((growth - .04) / .17));
   panel.style.setProperty('--origin', `${x}px ${y}px`);
-  panel.style.setProperty('--spread', `${mix(unit * .31, radius + 1, t)}px`);
+  panel.style.setProperty('--spread', `${spread}px`);
+  researchers.style.setProperty('--shift', `${(y - graphY) * (1 - settle) - bounds.top}px`);
+  researchers.style.setProperty('--graph-radius', `${graphRadius}px`);
+  researchers.style.setProperty('--appear', smooth((t - .7) / .26));
 }
 
 let lastShare;
@@ -486,12 +504,9 @@ function researcherGraph(data) {
     ctx.fill();
   }
 
-  return function draw(progress) {
-    active = progress > 0;
+  return function draw(visible) {
+    active = visible;
     if (!active) return;
-    // Scroll scales the existing pixels without rerunning the simulation.
-    const transform = progress < 1 ? `scale(${smooth(progress)})` : '';
-    network.style.transform = overlay.style.transform = transform;
     if (steps || network.clientWidth !== Math.round(scale * 1000) || pixelRatio !== devicePixelRatio) queueGraph();
   };
 }
@@ -592,13 +607,7 @@ function render() {
   frame = 0;
   drawTalent();
   drawShare();
-  const bounds = researchers.getBoundingClientRect();
-  const t = still.matches ? 1 : clamp(1 - bounds.top / output.firstElementChild.offsetHeight);
-  expandDot(still.matches ? 0 : smooth((t - .06) / .62));
-  const appear = smooth((t - .68) / .28);
-  researchers.style.opacity = appear;
-  researchers.style.visibility = appear ? '' : 'hidden';
-  drawGraph?.(bounds.bottom > 0 && bounds.top < innerHeight ? appear : 0);
+  revealResearchers();
 
   chapters.forEach((section, i) => {
     if (i === 0) return;

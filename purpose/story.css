@@ -83,14 +83,31 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 .draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
 .draw figure[hidden] { display: none }
 .draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
-#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; filter: none }
-#researchers canvas + canvas { pointer-events: none }
-#researchers figcaption { min-height: 2.5em }
-@media (min-width: 701px) {
-  #researchers { grid-template-columns: .92fr 1.08fr; gap: 6% }
-  #researchers canvas { max-width: max(350px, 75svh) }
+#researchers {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: clamp(18px, 3svh, 40px);
+  padding: clamp(36px, 5svh, 80px) 0;
+  scroll-margin-top: 0;
 }
-.story h2 { font-size: clamp(36px, 4.5vw, 90px) }
+#researchers figure { width: 100%; gap: 2svh }
+#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: max(340px, 62svh); filter: none }
+#researchers canvas + canvas { pointer-events: none }
+#researchers figcaption { color: var(--copy); min-height: 1.25em }
+#researchers .more { margin: 0 }
+/* During the handoff, the expanding 1% dot supplies the background. */
+#researchers.entering { background: transparent; border-image: none }
+#researchers.entering :is(h2, figcaption, .more, canvas) { transform: translateY(var(--shift)) }
+#researchers.entering :is(h2, figcaption, .more) { opacity: var(--appear) }
+#researchers.entering canvas { clip-path: circle(var(--graph-radius)) }
+.story :is(h2, h3) { font-size: clamp(36px, 4.5vw, 90px) }
+#insights { max-width: 28ch; margin-inline: auto; text-align: center; padding-top: 10svh }
+@media (min-width: 701px) and (min-height: 501px) and (prefers-reduced-motion: no-preference) {
+  .draw #collaboration { min-height: 72svh }
+}
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
 .more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }
@@ -170,7 +187,8 @@ table { margin: 0; table-layout: fixed }
   .purpose { --nav-height: 114px }
   .cover { padding-block: 28px }
   .story section { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 64px 0; gap: 42px }
-  .story h2 { font-size: 9vw }
+  .story :is(h2, h3) { font-size: 9vw }
+  #researchers figcaption { min-height: 2.5em }
   .copy small { margin-bottom: 15px }
   .purpose main p { font-size: 21px }
   .story th { width: 37% }
