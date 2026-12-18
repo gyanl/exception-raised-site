@@ -63,8 +63,17 @@ body {
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px }
 a:hover { color: #204cf6 }
 img { display: block; max-width: 100% }
-h1, h2, h3, summary, dt { font-family: var(--heading); font-weight: 400; font-feature-settings: var(--serif-sets); margin: 0; line-height: 1.08; letter-spacing: -.03em; word-spacing: .025em; text-wrap: balance }
-h1 { font-size: clamp(40px, 5vw, 86px); line-height: 1.015; letter-spacing: -.036em; word-spacing: .025em }
+h1, h2, h3, summary, dt {
+  font-family: var(--heading);
+  font-weight: 400;
+  font-feature-settings: var(--serif-sets);
+  margin: 0;
+  line-height: 1.08;
+  letter-spacing: clamp(-.046em, .45px - .052em, -.035em);
+  word-spacing: .025em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(40px, 5vw, 86px); line-height: 1.015 }
 h2 { font-size: clamp(30px, 3vw, 52px) }
 h3 { font-size: 31px }
 p { margin: .9em 0 0 }

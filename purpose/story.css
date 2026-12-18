@@ -21,7 +21,8 @@ canvas, figure { display: none; margin: 0 }
 .cover :is(h1,a) { position: relative; z-index: 1; pointer-events: auto }
 /* The counter and field share a single pinned viewport. */
 #talent { position: relative }
-#talent h2 { font-size: clamp(66px, 8vw, 148px); line-height: 1; font-variant-numeric: tabular-nums }
+#talent h2, #output h2 { line-height: 1; letter-spacing: -.06em }
+#talent h2 { font-size: clamp(66px, 8vw, 148px); font-variant-numeric: tabular-nums }
 .scale-heading { display: flex; align-items: center; justify-content: space-between; gap: 5vw }
 .purpose .scale-heading p { margin: 0; font-size: clamp(18px, 1.65vw, 30px); max-width: 36ch }
 .scale-view { padding-block: 6svh }
@@ -67,7 +68,7 @@ canvas, figure { display: none; margin: 0 }
 #researchers canvas { aspect-ratio: 1 }
 #researchers figcaption { min-height: 2.5em }
 .story h2 { font-size: clamp(36px, 4.5vw, 90px) }
-#output h2 { font-size: clamp(72px, 8vw, 160px); line-height: 1 }
+#output h2 { font-size: clamp(72px, 8vw, 160px) }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
 .more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }
