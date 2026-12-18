@@ -343,8 +343,6 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .copy p + p { color: var(--ink); margin-top: .65em }
 .chart {
   display: grid;
-  background: var(--stone);
-  border-radius: var(--radius);
   padding: clamp(18px, 2vw, 36px);
   min-height: clamp(320px, 33vw, 510px);
 }
@@ -433,7 +431,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   z-index: -1;
   width: 36%;
   aspect-ratio: 1;
-  background: var(--stone);
+  background: var(--paper);
   border-radius: 50%;
   border: 1px solid var(--country);
 }
