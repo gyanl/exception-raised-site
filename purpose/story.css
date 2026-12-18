@@ -330,7 +330,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 }
 #collaboration { --shape: url("../images/bloom.svg") }
 #retention { --shape: url("../images/aster.svg") }
-#opportunity { --shape: url("../images/clover.svg") }
+#opportunity { --shape: url("../images/diamond.svg") }
 .copy .insight-links [aria-current]::before {
   content: "";
   position: absolute;
