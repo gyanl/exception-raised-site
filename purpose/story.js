@@ -521,91 +521,25 @@ function researcherGraph(data) {
   };
 }
 
-// Each pair adds two collaborators. All five countries use the same scale
-// and each connection runs directly to the researcher at the base.
-function countryGraph(cell, row) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '-50 -285 100 300');
-  svg.setAttribute('aria-hidden', 'true');
-  const branches = document.createElementNS(svg.namespaceURI, 'g');
-  svg.append(branches);
+// Identical petals for every country. Only the count and angular spacing change.
+function petal(i, count) {
+  return `<path transform="rotate(${360 * i / count})"
+    d="M0 -23 C-9.94 -23 -16.57 -58 0 -58 C16.57 -58 9.94 -23 0 -23Z"/>`;
+}
+
+function flowerChart(cell, row) {
   const count = Number(cell.textContent);
-  const nodes = Array.from({length: count}, (_, i) => {
-    const group = document.createElementNS(svg.namespaceURI, 'g');
-    group.innerHTML = '<path/><circle r="8"/>';
-    branches.append(group);
-    const homeX = i % 2 ? 29 : -29;
-    const homeY = -54 * (1 + Math.floor(i / 2));
-    return {
-      path: group.firstElementChild, circle: group.lastElementChild,
-      homeX, homeY, x: homeX, y: homeY, vx: 0, vy: 0
-    };
-  });
-  const hub = document.createElementNS(svg.namespaceURI, 'circle');
-  hub.setAttribute('class', 'hub');
-  hub.setAttribute('r', '9');
-  svg.append(hub);
-  cell.prepend(svg);
-  let dragged, previous, steps = 0;
-
-  function place(node, x, y) {
-    node.x = Math.min(41, Math.max(-41, x));
-    node.y = Math.min(-20, Math.max(-276, y));
-  }
-
-  function tick() {
-    for (const node of nodes) {
-      if (node === dragged) {
-        node.vx = node.vy = 0;
-        continue;
-      }
-      if (dragged) repel(node, dragged, 54, 22);
-      node.vx = (node.vx + (node.homeX - node.x) * .18) * .74;
-      node.vy = (node.vy + (node.homeY - node.y) * .18) * .74;
-      place(node, node.x + node.vx, node.y + node.vy);
-    }
-  }
-
-  svg.addEventListener('pointerdown', event => {
-    if (still.matches || event.button || dragged) return;
-    dragged = nodes.find(node => node.circle === event.target);
-    if (dragged) dragged.circle.setPointerCapture(event.pointerId);
-  });
-  svg.addEventListener('pointermove', event => {
-    if (!dragged?.circle.hasPointerCapture(event.pointerId)) return;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(branches.getScreenCTM().inverse());
-    place(dragged, point.x, point.y);
-    steps = 80;
-    requestDraw();
-  });
-  svg.addEventListener('lostpointercapture', () => {
-    if (!dragged) return;
-    dragged = null;
-    steps = 100;
-    requestDraw();
-  });
-
+  const petals = Array.from({length: count}, (_, i) => petal(i, count));
+  cell.insertAdjacentHTML('afterbegin',
+    `<svg viewBox="-60 -60 120 120" aria-hidden="true">${petals.join('')}</svg>`);
+  const flower = cell.firstElementChild;
+  let previous;
   return function draw(progress) {
     const t = smooth((progress - row * .06) / .73);
-    if (t === previous && (!steps || t <= .55)) return;
-    const initial = previous === undefined;
-    if (previous !== t) {
-      svg.style.visibility = t ? '' : 'hidden';
-      branches.setAttribute('transform', 'scale(' + t + ')');
-    }
+    if (previous === t) return;
     previous = t;
-    if (!initial && !steps) return;
-    if (steps && t > .55) {
-      const iterations = still.matches ? steps : Math.min(steps, 2);
-      for (let i = 0; i < iterations; i++) tick();
-      steps -= iterations;
-      if (steps) requestDraw();
-    }
-    nodes.forEach(({path, circle, x, y}) => {
-      path.setAttribute('d', `M0 0 C0 ${y * .55} 0 ${y} ${x} ${y}`);
-      circle.setAttribute('cx', x);
-      circle.setAttribute('cy', y);
-    });
+    flower.style.scale = t;
+    flower.style.rotate = (t - 1) * 45 + 'deg';
   };
 }
 
@@ -633,8 +567,17 @@ function percentageChart(cell) {
 }
 
 const charts = [...story.querySelectorAll('table')];
+const previewStyle = new URLSearchParams(location.search).get('chart');
 const chartDrawers = charts.map(table => {
-  const drawCell = table.closest('#collaboration') ? countryGraph : percentageChart;
+  const collaboration = table.closest('#collaboration');
+  if (collaboration) {
+    table.dataset.style = 'petals';
+    if (previewStyle) {
+      import('./chart-preview.js').then(({preview}) => preview(table, previewStyle, petal));
+      return [];
+    }
+  }
+  const drawCell = collaboration ? flowerChart : percentageChart;
   return [...table.querySelectorAll('td')].map(drawCell);
 });
 

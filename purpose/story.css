@@ -381,12 +381,27 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 }
 .draw :is(#retention, #opportunity) path:first-child { stroke: var(--empty-dot) }
 .draw #collaboration svg { fill: var(--accent) }
-.draw #collaboration path { fill: none; stroke: var(--accent); stroke-width: 1.8; pointer-events: none }
-.draw #collaboration .hub { fill: var(--surface); stroke: var(--accent); stroke-width: 2 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
-  .draw #collaboration g circle { touch-action: none; stroke: transparent; stroke-width: 16; cursor: grab }
-  .draw #collaboration g circle:active { cursor: grabbing }
-  .draw #collaboration g:has(> circle:is(:hover, :active)) path { stroke-width: 3 }
+#collaboration [data-style="petals"] tbody {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(6, 1fr);
+  align-content: space-around;
+  row-gap: 20px;
+}
+#collaboration [data-style="petals"] tr { grid-column: span 2; gap: 6px }
+#collaboration [data-style="petals"] tr:nth-child(4) { grid-column: 2 / span 2 }
+#collaboration [data-style="petals"] th { min-height: 0 }
+#collaboration [data-style="petals"] td {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  width: min(28cqw, 160px);
+  font-size: clamp(18px, 5.4cqw, 32px);
+}
+#collaboration [data-style="petals"] svg { position: absolute; inset: 0; height: 100% }
+@media (prefers-reduced-motion: no-preference) {
+  #collaboration [data-style="petals"] svg { transition: transform .85s cubic-bezier(.2,.7,.3,1) }
+  #collaboration [data-style="petals"] tr:is(:hover, :active) svg { transform: rotate(105deg) }
 }
 
 .ending {
@@ -412,7 +427,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   .chart { padding: 20px; min-height: 300px }
 }
 @media (max-width: 700px) {
-  .purpose { --nav-height: 114px }
+  .purpose { --nav-height: 116px }
   .cover { padding-block: 28px }
   #researchers h2 { font-size: min(9vw, max(27px, 4.8svh)) }
   figcaption { font-size: 15px }

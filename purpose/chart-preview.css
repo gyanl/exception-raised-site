@@ -1,0 +1,74 @@
+#collaboration .chart { align-content: center; gap: 24px }
+.chart-picker {
+  display: flex;
+  justify-self: center;
+  max-width: 100%;
+  background: #414144;
+  border-radius: 11px;
+  padding: 4px;
+}
+.chart-picker button {
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--paper);
+  font: 500 clamp(12px, 3.4vw, 14px)/1.2 var(--body);
+  min-height: 38px;
+  padding-inline: clamp(9px, 2.6vw, 18px);
+}
+.chart-picker button[aria-pressed="true"] { background: var(--paper); color: var(--night) }
+.chart-picker button:focus-visible { outline: 2px solid #91b5ff; outline-offset: 2px }
+#collaboration table { --plot-height: clamp(238px, 68cqw, 400px) }
+#collaboration tbody { height: var(--plot-height) }
+#collaboration .hub { fill: var(--surface); stroke: var(--accent); stroke-width: 2 }
+#collaboration :is([data-style="arcs"], [data-style="dots"]) tbody {
+  grid-auto-flow: row;
+  grid-auto-columns: 1fr;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+#collaboration :is([data-style="arcs"], [data-style="dots"]) tr {
+  display: grid;
+  grid-template-columns: 20% 1fr;
+  gap: 3%;
+}
+#collaboration :is([data-style="arcs"], [data-style="dots"]) th {
+  text-align: left;
+  font-size: clamp(13px, 3cqw, 17px);
+  min-height: 0;
+}
+#collaboration :is([data-style="arcs"], [data-style="dots"]) td {
+  display: grid;
+  grid-template-columns: 1fr 1.2em;
+  text-align: right;
+  gap: 4%;
+}
+#collaboration :is([data-style="arcs"], [data-style="dots"]) svg { height: auto }
+#collaboration [data-style="arcs"] path { fill: none; stroke: var(--accent); stroke-width: 1.45; stroke-dasharray: 1 }
+#collaboration [data-style="arcs"] th { translate: 0 3.5cqw }
+#collaboration [data-style="arcs"] td { align-items: end; line-height: .83 }
+#collaboration [data-style="chains"] svg { height: calc(var(--plot-height) - 54px - 1.1em) }
+#collaboration [data-style="chains"] rect { stroke: var(--accent); stroke-width: 4; fill: none }
+@media (max-width: 760px) {
+  #collaboration { padding-block: 24px; gap: 20px }
+  #collaboration .chart { padding-block: 0; gap: 16px }
+  #collaboration table { gap: 16px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #collaboration .in-view g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: unit-in .38s cubic-bezier(.2,.8,.3,1) var(--delay) backwards;
+  }
+  #collaboration [data-style="arcs"].in-view g { animation: none }
+  #collaboration [data-style="arcs"].in-view path {
+    animation: connect .45s ease-out var(--delay) backwards;
+  }
+  #collaboration [data-style="arcs"].in-view g circle {
+    animation: unit-in .2s ease-out calc(var(--delay) + .29s) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes connect { from { stroke-dashoffset: 1 } }
+  @keyframes unit-in { from { opacity: 0; transform: scale(.25) } }
+}

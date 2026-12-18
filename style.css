@@ -425,12 +425,12 @@ th { font-weight: 500 }
 }
 @media (max-width: 700px) {
   body { font-size: 16px }
-  header { padding: 18px 0 8px; flex-direction: column; gap: 10px }
-  .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
-  .brand .mark { width: 34px }
+  header { padding: 18px 0 8px; flex-direction: column; gap: 20px }
+  .brand { margin: 0; font-size: min(7.125vw, 24px); gap: 6px }
+  .brand .mark { width: 26px }
   nav { width: min(100%, 430px); font-size: clamp(14px, 4.25vw, 17px) }
   footer { font-size: 16px }
-  .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
+  .hero { min-height: min(850px, calc(100svh - 116px)); padding: 52px 0 }
   .network { --size: 11.5vw; width: 86%; height: clamp(205px, 31svh, 300px); margin-bottom: 46px }
   .strand:nth-child(even) { display: none }
   .hero h1 { font-size: clamp(31px, 8.9vw, 52px); line-height: 1.06; max-width: 18ch }
