@@ -86,24 +86,26 @@ header, footer, nav, .brand, .contact {
   font: 500 17px/1.2 var(--body);
   font-feature-settings: var(--sans-sets);
 }
-header { padding: 26px 0 }
+header { padding: 20px 0 }
 header a, footer a { text-decoration: none }
 .brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--display); letter-spacing: -.035em; word-spacing: .025em }
 .brand img { width: 32px; transition: transform .5s }
 .brand:hover img { transform: rotate(72deg) }
-nav { gap: clamp(20px, 2.6vw, 50px) }
-nav a { position: relative; isolation: isolate }
-nav a[aria-current]::before, .signup {
+nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: clamp(10px, 1.3vw, 25px);
+  border-bottom: 2px solid #dededb;
+}
+nav a:is([aria-current], :focus-visible) { border-color: currentColor }
+@media (hover: hover) {
+  nav a:hover { color: inherit; border-color: currentColor }
+}
+.signup {
   border-radius: var(--radius);
   corner-shape: squircle;
-}
-nav a[aria-current] { color: white }
-nav a[aria-current]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -.44em -.82em;
-  background: var(--night);
 }
 .contact { gap: 5px }
 /* Phosphor Regular controls inherit the link color. */
@@ -382,9 +384,8 @@ th { font-weight: 500 }
   header { padding: 18px 0 8px; flex-direction: column; gap: 10px }
   .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
   .brand img { width: 34px }
-  nav { width: min(100%, 430px); justify-content: space-between; gap: 0; font-size: clamp(14px, 4.25vw, 17px) }
-  nav a { display: flex; align-items: center; min-height: 44px; padding-inline: .4em }
-  nav a[aria-current]::before { inset: 5px -.18em }
+  nav { width: min(100%, 430px); font-size: clamp(14px, 4.25vw, 17px) }
+  nav a { flex: 1 0 auto; padding-inline: .35em }
   .contact { font-size: inherit; gap: 3px }
   footer { font-size: 16px }
   .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
