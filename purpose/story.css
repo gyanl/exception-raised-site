@@ -235,11 +235,9 @@ canvas, figure { display: none; margin: 0 }
   grid-template-columns: repeat(2, minmax(0,1fr));
   align-items: center;
   gap: 10%;
-  padding: 6svh 2%;
-  min-height: 60svh;
+  padding: clamp(60px, 6vw, 100px) 2%;
   scroll-margin-top: 5svh;
 }
-.draw .story section { min-height: 90svh }
 .draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
 .draw figure[hidden] { display: none }
 .draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
@@ -282,10 +280,11 @@ canvas, figure { display: none; margin: 0 }
   overflow-wrap: anywhere;
   box-shadow: 0 2px 12px #0003;
 }
-.story :is(h2, h3) { font-size: clamp(36px, 4.5vw, 90px) }
+.story :is(h2, h3) { font-size: clamp(36px, 4vw, 68px) }
 #insights {
   grid-template-columns: 1fr;
   align-content: center;
+  padding-block: clamp(84px, 10vw, 164px);
   gap: clamp(26px, 4svh, 52px);
   text-align: center;
 }
@@ -300,14 +299,43 @@ canvas, figure { display: none; margin: 0 }
 }
 .insight-links a { text-decoration: none }
 .insight-links span { font-size: .65em }
-.copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
-.purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
+.copy .insight-links {
+  justify-content: start;
+  font-size: clamp(38px, 3vw, 48px);
+  margin-bottom: 22px;
+}
+.copy .insight-links a { display: grid; place-items: center; min-width: 44px; min-height: 44px }
+.copy .insight-links :not([aria-current]) { opacity: .6 }
+.copy .insight-links a:is(:hover, :focus-visible) { opacity: 1 }
+.copy .insight-links [aria-current] {
+  position: relative;
+  isolation: isolate;
+  width: 2.15em;
+  aspect-ratio: 1;
+  color: var(--paper);
+  font-size: .7em;
+  font-feature-settings: normal;
+}
+.dark .copy .insight-links [aria-current] { color: var(--night) }
+#collaboration { --shape: url("../images/bloom.svg") }
+#retention { --shape: url("../images/aster.svg") }
+#opportunity { --shape: url("../images/clover.svg") }
+.copy .insight-links [aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  mask: var(--shape) center / contain no-repeat;
+}
+.copy p { max-width: 46ch; text-wrap: pretty }
+.copy p + p { color: var(--ink); margin-top: .65em }
 .more { margin-top: 30px }
-figcaption, caption { font: 500 clamp(16px, 1.35vw, 24px)/1.22 var(--body); font-feature-settings: var(--sans-sets); text-align: center; text-wrap: balance }
+figcaption, caption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: balance }
 caption { text-align: left; padding-bottom: 28px }
 table { margin: 0; table-layout: fixed }
 .story th { width: 32% }
-.story td, .story th { padding-block: 22px; font-size: clamp(16px, 1.35vw, 24px) }
+.story td, .story th { padding-block: 16px; font-size: 16px }
 .draw td { position: relative }
 .dark { --track: #606063 }
 .draw :is(#retention, #opportunity) td::before,
@@ -339,7 +367,7 @@ table { margin: 0; table-layout: fixed }
   gap: 12px;
   border: 0;
 }
-.draw #collaboration th { padding: 0; text-align: center; width: 100%; font-size: clamp(13px, 3.5cqw, 21px) }
+.draw #collaboration th { padding: 0; text-align: center; width: 100%; font-size: clamp(13px, 3.5cqw, 16px) }
 .draw #collaboration td {
   isolation: isolate;
   width: 29cqw;
@@ -347,7 +375,7 @@ table { margin: 0; table-layout: fixed }
   padding: 0;
   display: grid;
   place-items: center;
-  font-size: clamp(13px, 4cqw, 28px);
+  font-size: clamp(13px, 4cqw, 19px);
   font-weight: 500;
 }
 .draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--ink); fill: currentColor }
@@ -381,8 +409,8 @@ table { margin: 0; table-layout: fixed }
   .story section { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 64px 0; gap: 42px }
   .story :is(h2, h3) { font-size: 9vw }
   #researchers h2 { font-size: min(9vw, max(27px, 4.8svh)) }
-  .copy small { margin-bottom: 15px }
-  .purpose main p { font-size: 21px }
+  .copy .insight-links { margin-bottom: 14px }
+  figcaption, caption, .story td, .story th { font-size: 15px }
   .story th { width: 37% }
   .story td, .story th { padding-block: 14px }
   .draw figure canvas { max-width: 390px }
@@ -393,6 +421,5 @@ table { margin: 0; table-layout: fixed }
   :root { scroll-behavior: auto }
 }
 
-.purpose:not(.draw) .story section { min-height: 0 }
 .purpose:not(.draw) .copy:only-of-type { grid-column: 1 / -1 }
 .purpose:not(.draw) .copy:has(+ table) { grid-column: auto }

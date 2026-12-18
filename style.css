@@ -55,7 +55,7 @@ body {
   padding: 0 var(--gutter);
   color: var(--ink);
   background: var(--paper);
-  font: 500 18px/1.52 var(--body);
+  font: 500 17px/1.55 var(--body);
   font-feature-settings: var(--sans-sets);
   -webkit-font-smoothing: antialiased;
 }
@@ -310,7 +310,7 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 #approach ol, .process ul { display: grid; grid-template-columns: repeat(4, 1fr) }
 #approach ol { text-align: left; margin-top: clamp(54px, 6vw, 94px); gap: 4vw }
 #approach img { width: 68px; margin-bottom: 36px }
-#approach p { font-size: 17px; max-width: 35ch }
+#approach p { max-width: 35ch }
 
 #grantees { padding-block: clamp(56px, 7vw, 112px); text-align: center }
 #grantees ul {
@@ -376,7 +376,7 @@ dd { margin: .3em 0 1em }
 article { display: grid; justify-items: center; gap: 24px; padding: clamp(36px, 5vw, 80px) 0 }
 article .portrait { width: min(50%, 130px) }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
-article p { font-size: 17px; text-wrap: balance }
+article p { text-wrap: balance }
 blockquote { margin: 0; max-width: 600px }
 blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--display); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
@@ -400,7 +400,7 @@ th { font-weight: 500 }
   .network { width: 93%; height: 34vw }
 }
 @media (max-width: 700px) {
-  body { font-size: 17px }
+  body { font-size: 16px }
   header { padding: 18px 0 8px; flex-direction: column; gap: 10px }
   .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
   .brand img { width: 34px }
