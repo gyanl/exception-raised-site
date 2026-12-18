@@ -77,7 +77,7 @@ table { margin: 0; table-layout: fixed }
 .story th { width: 32% }
 .story td, .story th { padding-block: 22px; font-size: clamp(16px, 1.35vw, 24px) }
 .draw td { position: relative }
-.dark { --track: #484846 }
+.dark { --track: #606063 }
 .draw :is(#retention, #opportunity) td::before,
 .draw :is(#retention, #opportunity) td::after {
   content: "";

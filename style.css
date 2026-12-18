@@ -31,7 +31,7 @@
   --heading: "Timeless Serif", Georgia, serif;
   --paper: #fcfbf7;
   --ink: #161615;
-  --night: #181817;
+  --night: #303032;
   --radius: 9px;
   --body: "Readex Pro", Arial, sans-serif;
   --gutter: clamp(20px, 3.3vw, 72px);
@@ -81,7 +81,7 @@ nav a[aria-current]::before {
   position: absolute;
   z-index: -1;
   inset: -.44em -.82em;
-  background: var(--ink);
+  background: var(--night);
 }
 @media (max-width: 700px) {
   nav { padding-inline: .82em; margin-block: 6px }
