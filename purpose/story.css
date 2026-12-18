@@ -101,30 +101,22 @@ table { margin: 0; table-layout: fixed }
 .story th { width: 32% }
 .story td, .story th { padding-block: 22px; font-size: clamp(16px, 1.35vw, 24px) }
 .draw td { position: relative }
-.draw :is(#retention, #opportunity) td::before {
+.draw :is(#retention, #opportunity) td::before,
+.draw :is(#retention, #opportunity) td::after {
   content: "";
   position: absolute;
   left: 0;
   top: 50%;
-  height: 2px;
-  margin-top: -1px;
+  translate: 0 -50%;
+  height: .95em;
   width: calc(100% - 3.4em);
-  background: #111;
-  transform-origin: left;
-  transform: scaleX(var(--fill));
+  background: #e2e2e2;
 }
 .draw :is(#retention, #opportunity) td::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: calc((100% - 3.4em) * var(--fill));
-  translate: -50% -50%;
-  border-radius: 100%;
-  width: 10px;
-  height: 10px;
-  background: #111;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
 }
-.draw tr:last-child td::after { width: 15px; height: 15px }
 .draw tr:last-child th { font-family: var(--body) }
 .draw #collaboration table { display: block; container-type: inline-size }
 .draw #collaboration caption { display: block; text-align: center; padding-bottom: 8cqw }
