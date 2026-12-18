@@ -7,21 +7,24 @@
   font-size: clamp(min(9vw, 32px), 3.3vw, 68px);
 }
 .cover .explore { margin: 0 }
-canvas, figure, .first-dot { display: none; margin: 0 }
+canvas, figure, .dot-track { display: none; margin: 0 }
 .draw .cover {
   position: relative;
   min-height: calc(100svh - var(--nav-height));
   grid-template-rows: auto auto 1fr;
 }
-.draw .first-dot {
+.draw .dot-track {
   display: block;
   place-self: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.first-dot {
+  display: block;
   width: 81px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: linear-gradient(#111 var(--edge, 100%), #eee var(--edge, 100%));
-  z-index: 1;
-  pointer-events: none;
 }
 /* Reserve space for the caption so the dots stay centered as it appears. */
 .scale-view { text-align: center; padding-block: 5svh }
@@ -59,6 +62,9 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 }
 .draw .scale-view canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
+  /* Let the dot stick at the canvas center as the dark panel moves past it. */
+  .draw .dot-track { height: calc(81px + 100svh); margin-bottom: -100svh }
+  .first-dot { position: sticky; top: var(--pin) }
   .draw #talent { height: 370svh }
   /* Both panels stick to the same viewport for one screen of scrolling. */
   .draw #output { height: 340svh; margin-bottom: -200svh }

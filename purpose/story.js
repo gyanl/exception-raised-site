@@ -1,8 +1,7 @@
 // Scroll position drives the reversible transitions. The force layouts
 // continue only until their nodes settle.
 const story = document.querySelector('.story');
-const cover = document.querySelector('.cover');
-const firstDot = cover.querySelector('.first-dot');
+const firstDot = document.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
 const researchers = document.querySelector('#researchers');
@@ -121,31 +120,37 @@ function layout(w, h) {
   return {w, h, points};
 }
 
-// Carry the opening dot to the first point of the canvas. Split its fill
-// exactly at the section edge, including when scrolling back up.
-function moveFirstDot(top, rect) {
-  const moving = !still.matches && top > 0;
-  firstDot.style.visibility = moving || still.matches ? '' : 'hidden';
-  scaleCanvas.style.visibility = moving ? 'hidden' : '';
-  if (!moving) {
-    scaleHeading.style.opacity = '';
-    firstDot.style.transform = '';
-    firstDot.style.removeProperty('--edge');
-    return;
-  }
-
-  const t = clamp(scrollY / (scrollY + top));
+// Sticky positioning handles motion. Measure the destination only when
+// the canvas layout changes, not as the panel scrolls into view.
+let intro;
+function measureIntro() {
+  const panel = talent.firstElementChild.getBoundingClientRect();
+  const rect = scaleCanvas.getBoundingClientRect();
   const radius = firstDot.offsetWidth / 2;
-  const start = cover.getBoundingClientRect().top + firstDot.offsetTop + radius;
-  const end = rect.top + rect.height / 2;
-  const y = mix(start, end, t) + Math.sin(t * Math.PI) * rect.height * .12;
+  const y = rect.top - panel.top + rect.height / 2;
   const size = Math.min(1, Math.min(rect.width, rect.height) * .15 / radius);
-  firstDot.style.transform = `translateY(${y - start}px) scale(${size})`;
-  firstDot.style.setProperty('--edge', `${radius + (top - y) / size}px`);
+  const headingBottom = scaleHeading.getBoundingClientRect().bottom - panel.top;
+  intro = {y, radius: radius * size, headingBottom, fade: Math.min(100, rect.height * .28)};
+  firstDot.style.setProperty('--pin', `${y - radius}px`);
+  firstDot.style.transform = size < 1 ? `scale(${size})` : '';
+  requestDraw();
+}
 
-  // Let the dot pass through the space reserved for the incoming text.
-  const clear = y - radius * size - scaleHeading.getBoundingClientRect().bottom;
-  scaleHeading.style.opacity = smooth(clear / Math.min(100, rect.height * .28));
+function drawIntro(top) {
+  const {y, radius, headingBottom, fade} = intro;
+  if (scaleCanvas.style.visibility !== 'hidden') {
+    // Reset the hidden network on entry, including jumps back to the top.
+    revealResearchers();
+    firstDot.style.visibility = '';
+    scaleCanvas.style.visibility = 'hidden';
+    counter.textContent = '1';
+    talent.style.removeProperty('--reveal');
+    if (field) field.zoom = null;
+  }
+  // Only change the fill while the boundary crosses the dot.
+  const edge = clamp((top - y + radius) / (2 * radius));
+  firstDot.style.setProperty('--edge', `${edge * 100}%`);
+  scaleHeading.style.opacity = smooth((y - radius - top - headingBottom) / fade);
 }
 
 function revealProgress(section, bounds) {
@@ -156,17 +161,18 @@ function revealProgress(section, bounds) {
   return progress;
 }
 
-function drawTalent() {
-  const bounds = talent.getBoundingClientRect();
-  if (bounds.bottom <= 0 && firstDot.style.visibility === 'hidden') return;
-  const rect = scaleCanvas.getBoundingClientRect();
-  moveFirstDot(bounds.top, rect);
+function drawTalent(bounds) {
+  firstDot.style.visibility = still.matches ? '' : 'hidden';
+  scaleCanvas.style.visibility = '';
+  scaleHeading.style.opacity = '';
+  firstDot.style.removeProperty('--edge');
   if (bounds.top > innerHeight || bounds.bottom <= 0) return;
+  const rect = scaleCanvas.getBoundingClientRect();
   // Work in device pixels so each hundred has identical coverage, including
   // on high-density screens and at fractional browser zoom levels.
   const scale = devicePixelRatio;
-  const w = Math.round(rect.right * scale) - Math.round(rect.left * scale);
-  const h = Math.round(rect.bottom * scale) - Math.round(rect.top * scale);
+  const w = Math.round(rect.width * scale);
+  const h = Math.round(rect.height * scale);
   if (!w || !h) return;
   if (!field || field.w !== w || field.h !== h) {
     scaleCanvas.width = w;
@@ -610,7 +616,12 @@ const tables = chapters.slice(2).map(section => [...section.querySelectorAll('td
 
 function render() {
   frame = 0;
-  drawTalent();
+  const bounds = talent.getBoundingClientRect();
+  if (!still.matches && bounds.top > 0) {
+    drawIntro(bounds.top);
+    return;
+  }
+  drawTalent(bounds);
   drawShare();
   revealResearchers();
 
@@ -631,6 +642,10 @@ function render() {
 }
 
 document.body.classList.add('draw');
+measureIntro();
+const introResize = new ResizeObserver(measureIntro);
+introResize.observe(scaleCanvas);
+introResize.observe(scaleHeading);
 window.addEventListener('scroll', requestDraw, {passive: true});
 window.addEventListener('resize', requestDraw);
 still.addEventListener('change', requestDraw);
