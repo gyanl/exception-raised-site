@@ -207,7 +207,7 @@ details[open] summary::after { --icon: url("icons/minus.svg") }
   background-color: var(--night);
   border-image: linear-gradient(var(--night), var(--night)) fill 0 / / 0 100vw;
 }
-.dark a:hover, footer .footer-group a:hover, .footer-wordmark:hover { color: #a9c4ff }
+.dark a:hover, footer .footer-group a:hover { color: #a9c4ff }
 
 footer {
   display: grid;
