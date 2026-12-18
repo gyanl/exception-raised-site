@@ -6,9 +6,9 @@ const firstDot = cover.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
 const researchers = document.querySelector('#researchers');
-const network = researchers.querySelector('canvas');
-const label = network.nextElementSibling;
-const caption = label.textContent;
+const researcherView = researchers.querySelector('.researcher-view');
+const network = researcherView.querySelector('canvas');
+const label = researcherView.querySelector('.researcher-label');
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = x => Math.min(1, Math.max(0, x));
 function smooth(x) {
@@ -240,43 +240,34 @@ function sharePitch(w, h, growth) {
   return Math.min(135, w / (2 + 10 * span), h / (2 + 8.5 * span));
 }
 
-// Reveal the network inside the expanding dot, then let it settle into the
-// next section once the dot reaches the corners of the pinned viewport.
+// Native sticky positioning keeps both panels still during the reveal.
+// Only the clip changes, even when mobile scrolling runs ahead of JS.
 function revealResearchers() {
-  const panel = output.firstElementChild;
   const bounds = researchers.getBoundingClientRect();
-  const t = still.matches ? 1 : clamp(1 - bounds.top / panel.offsetHeight);
-  const growth = smooth((t - .06) / .62);
-  researchers.classList.toggle('entering', t < 1);
-  researchers.inert = t < .74;
-  researchers.style.visibility = growth ? '' : 'hidden';
-  drawGraph?.(growth > 0 && bounds.bottom > 0 && bounds.top < innerHeight);
+  const panel = output.firstElementChild;
+  const t = still.matches ? 1 : clamp(-bounds.top / panel.offsetHeight);
+  const growth = smooth((t - .06) / .8);
+  const revealing = growth < 1;
+  if (researchers.inert !== revealing) researchers.inert = revealing;
+  drawGraph?.(bounds.bottom > 0 && bounds.top < innerHeight, !revealing);
 
   if (still.matches || !growth) {
+    researcherView.style.clipPath = '';
     panel.style.removeProperty('--reveal');
     return;
   }
-  if (t === 1) {
+  if (!revealing) {
+    researcherView.style.clipPath = 'none';
     panel.style.setProperty('--reveal', 0);
     return;
   }
-  const view = panel.getBoundingClientRect();
   const rect = outputCanvas.getBoundingClientRect();
-  const unit = sharePitch(rect.width, rect.height, 1);
-  const x = rect.left + rect.width / 2;
-  const y = rect.top - view.top + rect.height / 2;
-  const radius = Math.hypot(Math.max(x, document.documentElement.clientWidth - x), Math.max(y, view.height - y));
-  const spread = mix(unit * .31, radius + 1, growth);
-  const figure = network.parentElement;
-  const graphY = figure.getBoundingClientRect().top - figure.parentElement.getBoundingClientRect().top + network.clientHeight / 2;
-  const settle = smooth((t - .68) / .32);
-
+  const y = rect.top - panel.getBoundingClientRect().top + rect.height / 2;
+  const radius = Math.hypot(document.documentElement.clientWidth / 2,
+    Math.max(y, researcherView.offsetHeight - y));
+  const spread = mix(sharePitch(rect.width, rect.height, 1) * .31, radius + 1, growth);
   panel.style.setProperty('--reveal', 1 - smooth((growth - .04) / .17));
-  researchers.style.setProperty('--pin', `${view.top - bounds.top}px`);
-  researchers.style.setProperty('--origin', `${y}px`);
-  researchers.style.setProperty('--spread', `${spread}px`);
-  researchers.style.setProperty('--shift', `${(y - graphY) * (1 - settle)}px`);
-  researchers.style.setProperty('--appear', smooth((t - .7) / .26));
+  researcherView.style.clipPath = `circle(${spread}px at 50% ${y}px)`;
 }
 
 let lastShare;
@@ -322,10 +313,11 @@ function repel(a, b, range, spacing) {
   b.vy -= dy * push;
 }
 
-// Simulate in a fixed coordinate space so resizing doesn't restart the layout.
+// network.json stores settled coordinates normalized to the square plot.
+// Only dragging a node starts the live force simulation.
 function researcherGraph(data) {
   const nodes = data.nodes.map(([x, y, name]) => ({
-    x: (x - .5) * 960, y: (y - .5) * 1728, vx: 0, vy: 0, name, links: []
+    x: (x - .5) * 1000, y: (y - .5) * 1000, vx: 0, vy: 0, name, links: []
   }));
   const edges = data.edges.map(([i, j]) => {
     const a = nodes[i], b = nodes[j];
@@ -340,7 +332,7 @@ function researcherGraph(data) {
   network.after(overlay);
   const cells = Array.from({length: 32 * 24}, () => []);
   let selected, dragged, scale, active, pending, pixelRatio;
-  let steps = 140;
+  let steps = 0, labelGap = 18;
 
   function tick() {
     // Springs pull collaborators together. Divide the load at busy hubs.
@@ -384,13 +376,15 @@ function researcherGraph(data) {
     node.y = y / limit;
   }
 
-  function select(node) {
+  function select(node, touch = false) {
     if (node === selected) return;
     selected = node;
     network.style.cursor = node && !still.matches ? 'grab' : '';
     network.style.opacity = node ? '.26' : '';
     overlay.style.visibility = node ? '' : 'hidden';
-    label.textContent = node ? node.name : caption;
+    labelGap = touch ? 38 : 18;
+    label.textContent = node?.name || '';
+    label.hidden = !node;
     queueGraph();
   }
 
@@ -440,7 +434,14 @@ function researcherGraph(data) {
   network.addEventListener('pointerup', event => {
     if (event.pointerType !== 'touch') return;
     const node = nearest(event);
-    select(node === selected ? null : node);
+    select(node === selected ? null : node, true);
+  });
+
+  document.addEventListener('pointerdown', event => {
+    if (selected && event.target !== network) select();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') select();
   });
 
   function queueGraph() {
@@ -462,6 +463,12 @@ function researcherGraph(data) {
     }
     if (!selected) return;
     const {ctx, w, h} = surface(overlay);
+    const x = w / 2 + selected.x * scale;
+    const y = h / 2 + selected.y * scale;
+    const left = Math.max(0, Math.min(w - label.offsetWidth, x - label.offsetWidth / 2));
+    const above = y - labelGap - label.offsetHeight;
+    label.style.left = `${left}px`;
+    label.style.top = `${above + network.getBoundingClientRect().top < 6 ? y + labelGap : above}px`;
     ctx.translate(w / 2, h / 2);
     const radius = 7.5 * scale;
     ctx.fillStyle = ctx.strokeStyle = '#fcfbf7';
@@ -501,8 +508,9 @@ function researcherGraph(data) {
     ctx.fill();
   }
 
-  return function draw(visible) {
+  return function draw(visible, interactive) {
     active = visible;
+    if (selected && (!interactive || !active)) select();
     if (!active) return;
     if (steps || network.clientWidth !== Math.round(scale * 1000) || pixelRatio !== devicePixelRatio) queueGraph();
   };
@@ -630,5 +638,5 @@ document.fonts.ready.then(requestDraw);
 fetch('network.json').then(r => r.json()).then(data => {
   drawGraph = researcherGraph(data);
   requestDraw();
-}).catch(() => network.parentElement.hidden = true);
+}).catch(() => network.closest('figure').hidden = true);
 requestDraw();

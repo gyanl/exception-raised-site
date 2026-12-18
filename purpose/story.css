@@ -60,10 +60,15 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 .draw .scale-view canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   .draw #talent { height: 370svh }
-  /* The final viewport is shared with the incoming researcher network. */
-  .draw #output { height: 340svh; margin-bottom: -100svh }
-  .draw .researcher-view { min-height: 100svh }
-  .draw .scale-view { position: sticky; top: 0 }
+  /* Both panels stick to the same viewport for one screen of scrolling. */
+  .draw #output { height: 340svh; margin-bottom: -200svh }
+  .draw #researchers { scroll-margin-top: -100svh }
+  .draw #researchers::after { content: ""; display: block; height: 100svh }
+  .draw .scale-view, .draw .researcher-view { position: sticky; top: 0 }
+  .draw .researcher-view {
+    min-height: 100lvh;
+    clip-path: circle(0px);
+  }
 }
 @media (max-width: 700px) {
   .draw .scale-view { padding-block: 4svh }
@@ -92,21 +97,34 @@ canvas, figure, .first-dot { display: none; margin: 0 }
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: clamp(18px, 3svh, 40px);
-  padding: clamp(36px, 5svh, 80px) 0;
+  gap: clamp(12px, 1.7svh, 22px);
+  padding: clamp(20px, 4svh, 60px) 0;
 }
-#researchers figure { width: 100%; gap: 2svh }
-#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: max(340px, 62svh); filter: none }
+#researchers figure { width: 100%; gap: 3svh }
+.researcher-plot {
+  position: relative;
+  display: grid;
+  width: min(100%, 62svh);
+  aspect-ratio: 1;
+}
+#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: none; filter: none }
 #researchers canvas + canvas { pointer-events: none }
-#researchers figcaption { color: var(--copy); min-height: 1.25em }
+#researchers figcaption { color: var(--copy) }
 #researchers .more { margin: 0 }
-/* The same circular edge reveals both the network and its background. */
-#researchers.entering .researcher-view {
-  transform: translateY(var(--pin));
-  clip-path: circle(var(--spread) at 50% var(--origin));
+.researcher-label {
+  position: absolute;
+  pointer-events: none;
+  max-width: min(100%, 30ch);
+  width: max-content;
+  background: var(--paper);
+  color: var(--night);
+  font: 500 14px/1.3 var(--body);
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 12px #0003;
 }
-#researchers.entering :is(h2, figcaption, .more, canvas) { transform: translateY(var(--shift)) }
-#researchers.entering :is(h2, figcaption, .more) { opacity: var(--appear) }
 .story :is(h2, h3) { font-size: clamp(36px, 4.5vw, 90px) }
 #insights { max-width: 28ch; margin-inline: auto; text-align: center; padding-top: 10svh }
 @media (min-width: 701px) and (min-height: 501px) and (prefers-reduced-motion: no-preference) {
@@ -192,7 +210,6 @@ table { margin: 0; table-layout: fixed }
   .cover { padding-block: 28px }
   .story section { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 64px 0; gap: 42px }
   .story :is(h2, h3) { font-size: 9vw }
-  #researchers figcaption { min-height: 2.5em }
   .copy small { margin-bottom: 15px }
   .purpose main p { font-size: 21px }
   .story th { width: 37% }

@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="story.css">
   <script src="story.js" defer></script>
-  <script defer src="../type-preview.js"></script>
 </head>
 <body class="purpose">
   <header>
@@ -61,8 +60,11 @@
         <div class="researcher-view dark">
           <h2>Meet India’s AI researchers</h2>
           <figure>
-            <canvas aria-hidden="true"></canvas>
             <figcaption>Collaborations among Indian AI researchers at top conferences</figcaption>
+            <div class="researcher-plot">
+              <canvas aria-hidden="true"></canvas>
+              <span class="researcher-label" role="status" hidden></span>
+            </div>
           </figure>
           <a class="more" href="collaborations.html">Explore the collaborations</a>
         </div>
