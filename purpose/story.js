@@ -107,20 +107,37 @@ function centerOut(columns, rows, aspect) {
     Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
 }
 
-const hundred = centerOut(10, 10, 1);
+// Offset alternate rows by half a step for six equally spaced neighbours.
+const rowStep = Math.sqrt(3) / 2;
+const hundred = centerOut(10, 10, 1).map(({x, y}) => ({
+  x: x + (y % 2 ? .5 : 0),
+  y: y * rowStep
+}));
+const midX = -.25, midY = -.5 * rowStep;
 const tile = document.createElement('canvas');
-tile.width = tile.height = 400;
-const ink = tile.getContext('2d');
-ink.fillStyle = '#111';
-for (const {x, y} of hundred) dot(ink, (x + 5.5) * 40, (y + 5.5) * 40, 12);
-ink.fill();
+let tileStep;
+function prepareTile(pitch) {
+  const step = Math.round(pitch * 10) / 10;
+  if (tileStep === step) return;
+  tileStep = step;
+  // Include the extra half-step so the outermost dots aren't clipped.
+  tile.width = Math.ceil(10.5 * step);
+  tile.height = Math.ceil(10 * rowStep * step);
+  const ink = tile.getContext('2d');
+  ink.fillStyle = '#111';
+  for (const {x, y} of hundred) {
+    dot(ink, tile.width / 2 + (x - midX) * step, tile.height / 2 + (y - midY) * step, step * .3);
+  }
+  ink.fill();
+}
 
 let field;
 function layout(w, h) {
-  // Fit 500 blocks to the available screen with equal dot spacing on both axes.
-  const columns = Math.round(Math.sqrt(500 * w / h));
+  // Account for the shorter rows in the hexagonal lattice.
+  const aspect = w * rowStep / h;
+  const columns = Math.round(Math.sqrt(500 * aspect));
   const rows = Math.ceil(500 / columns);
-  const blocks = centerOut(columns, rows, w / h);
+  const blocks = centerOut(columns, rows, aspect);
   // The animation starts on a block, but even grids are centered between
   // blocks. Trim mirrored groups of four, taking opposite corners first.
   const corners = blocks.map(block => {
@@ -136,7 +153,7 @@ function layout(w, h) {
     if (omit.has(block)) continue;
     for (const point of hundred) {
       const x = block.x * 11.5 + point.x;
-      const y = block.y * 11.5 + point.y;
+      const y = block.y * 11.5 * rowStep + point.y;
       left = Math.min(left, x);
       right = Math.max(right, x);
       top = Math.min(top, y);
@@ -150,9 +167,18 @@ function layout(w, h) {
 function drawTalent() {
   const bounds = talent.getBoundingClientRect();
   if (bounds.top > innerHeight || bounds.bottom <= 0) return;
-  const {clientWidth: width, clientHeight: height} = scaleCanvas;
-  if (!width || !height) return;
-  if (!field || field.w !== width || field.h !== height) field = layout(width, height);
+  // Work in device pixels so each hundred has identical coverage, including
+  // on high-density screens and at fractional browser zoom levels.
+  const rect = scaleCanvas.getBoundingClientRect();
+  const scale = devicePixelRatio;
+  const w = Math.round(rect.right * scale) - Math.round(rect.left * scale);
+  const h = Math.round(rect.bottom * scale) - Math.round(rect.top * scale);
+  if (!w || !h) return;
+  if (!field || field.w !== w || field.h !== h) {
+    scaleCanvas.width = w;
+    scaleCanvas.height = h;
+    field = layout(w, h);
+  }
 
   const travel = bounds.height - talent.firstElementChild.offsetHeight;
   const progress = still.matches || travel <= 0 ? 1 : clamp(-bounds.top / travel);
@@ -165,7 +191,9 @@ function drawTalent() {
   const count = Math.round(zoom);
   counter.textContent = number.format(count) + (count === 50000 ? '+' : '');
 
-  const {ctx, w, h} = surface(scaleCanvas);
+  const ctx = scaleCanvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#111';
   // Look a little ahead so the camera moves continuously before a new
   // row or block appears, even when scrolling the sequence in reverse.
   let left = 0, right = 0, top = 0, bottom = 0;
@@ -177,19 +205,22 @@ function drawTalent() {
     top += bounds.top / 32;
     bottom += bounds.bottom / 32;
   }
-  const pitch = Math.min(w / (right - left + 2), h / (bottom - top + 2), 135);
-  ctx.translate((w - pitch * (left + right)) / 2, (h - pitch * (top + bottom)) / 2);
-  // Draw complete hundreds from a cached tile and only draw the
-  // unfinished group point by point.
+  const pitch = Math.min(w / (right - left + 2), h / (bottom - top + 2), 135 * scale);
+  const ox = (w - pitch * (left + right)) / 2;
+  const oy = (h - pitch * (top + bottom)) / 2;
+  // Stamp the tile at native resolution. Scaling it or placing it between
+  // pixels creates interference bands across the grid.
   const complete = count < 500 ? 0 : count - count % 100;
+  if (complete) prepareTile(pitch);
   for (let n = 0; n < complete; n += 100) {
     const {x, y} = field.points[n];
-    ctx.drawImage(tile, (x - 5.5) * pitch, (y - 5.5) * pitch, pitch * 10, pitch * 10);
+    ctx.drawImage(tile, Math.round(ox + (x + midX) * pitch - tile.width / 2),
+                        Math.round(oy + (y + midY) * pitch - tile.height / 2));
   }
   ctx.beginPath();
   for (let n = complete; n < count; n++) {
     const {x, y} = field.points[n];
-    dot(ctx, x * pitch, y * pitch, pitch * .3);
+    dot(ctx, ox + x * pitch, oy + y * pitch, pitch * .3);
   }
   ctx.fill();
 }
