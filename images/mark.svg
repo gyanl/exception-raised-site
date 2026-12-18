@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><g transform="rotate(0.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(36.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(72.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(108.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(144.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(180.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(216.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(252.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(288.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g><g transform="rotate(324.000)"><rect x="-6" y="-48" width="12" height="37" fill="#141414"/></g></svg>
+<svg width="240" height="240" viewBox="0 0 240 240" fill="#204cf6" xmlns="http://www.w3.org/2000/svg">
+  <rect id="base" y="170" width="70" height="70"/>
+  <path id="step" d="M150 90V210H90V150H30V90H150Z"/>
+  <path id="corner" d="M240 0V170H170V70H70V0H240Z"/>
+</svg>

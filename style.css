@@ -64,7 +64,7 @@ body {
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px }
 a:hover { color: #204cf6 }
 img { display: block; max-width: 100% }
-h1, h2, h3, summary, dt {
+h1, h2, h3, summary, dt, .brand, .footer-wordmark {
   font-family: var(--heading);
   font-weight: 400;
   font-feature-settings: var(--serif-sets);
@@ -74,14 +74,15 @@ h1, h2, h3, summary, dt {
   word-spacing: .025em;
   text-wrap: balance;
 }
-h1 { font-size: clamp(40px, 5vw, 86px); line-height: 1.015 }
+h1, .brand, .footer-wordmark { line-height: 1.015 }
+h1 { font-size: clamp(40px, 5vw, 86px) }
 h2 { font-size: clamp(30px, 3vw, 52px) }
 h3 { font-size: 31px }
 p { margin: .9em 0 0 }
 p, .grants :is(li, dd), .notes { color: var(--copy) }
 p a:not(:hover), blockquote p { color: var(--ink) }
 main, header, footer { max-width: 1640px; margin: 0 auto }
-header, footer, nav, .brand {
+header, footer, nav {
   display: flex;
   align-items: center;
   font: 500 17px/1.2 var(--body);
@@ -89,9 +90,29 @@ header, footer, nav, .brand {
 }
 header { padding: 20px 0 }
 header a, footer a { text-decoration: none }
-.brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--display); letter-spacing: -.035em; word-spacing: .025em }
-.brand img { width: 32px; transition: transform .5s }
-.brand:hover img { transform: rotate(72deg) }
+.brand, .footer-wordmark { display: flex; align-items: center; white-space: nowrap }
+.brand { margin-right: auto; gap: 9px; font-size: 28px }
+.mark { flex: none; width: 32px; aspect-ratio: 1; fill: #204cf6; overflow: visible }
+@media (prefers-reduced-motion: no-preference) {
+  .mark use {
+    --delay: 0ms;
+    animation: var(--entry, none), var(--lift, none);
+  }
+  .mark use:nth-child(2) { --delay: 85ms }
+  .mark use:nth-child(3) { --delay: 170ms }
+  .brand .mark use { --entry: assemble .52s cubic-bezier(.2,.8,.25,1) var(--delay) backwards }
+  :is(.brand, .footer-wordmark):is(:hover, :focus-visible) .mark use {
+    --lift: lift .55s ease-in-out var(--delay);
+  }
+  @keyframes assemble {
+    from { opacity: 0; transform: translate(-14%, 14%) }
+    70% { opacity: 1; transform: translate(2%, -2%) }
+  }
+  @keyframes lift {
+    40% { transform: translate(8%, -8%) }
+    75% { transform: translate(-1%, 1%) }
+  }
+}
 nav {
   position: relative;
   display: grid;
@@ -198,15 +219,11 @@ footer {
 .socials { display: flex; gap: 3px; margin-left: -10px }
 .footer-wordmark {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
   justify-content: center;
   gap: .24em;
-  font: 400 min(10vw, 174px)/1 var(--display);
-  letter-spacing: -.045em;
-  white-space: nowrap;
+  font-size: min(10vw, 174px);
 }
-.footer-wordmark img { width: .95em; filter: invert(1) }
+.footer-wordmark .mark { width: .95em; fill: currentColor }
 footer .signup { margin-top: 8px }
 footer button { font: inherit; font-feature-settings: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0 }
 .signup { color: var(--night); background: var(--paper); padding: 10px 16px }
@@ -403,7 +420,7 @@ th { font-weight: 500 }
   body { font-size: 16px }
   header { padding: 18px 0 8px; flex-direction: column; gap: 10px }
   .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
-  .brand img { width: 34px }
+  .brand .mark { width: 34px }
   nav { width: min(100%, 430px); font-size: clamp(14px, 4.25vw, 17px) }
   nav a { padding-inline: .35em }
   footer { font-size: 16px }
