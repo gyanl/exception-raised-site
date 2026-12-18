@@ -117,15 +117,19 @@ ink.fill();
 
 let field;
 function layout(w, h) {
-  // Fit 500 blocks to the available screen, keeping the dot pitch equal
-  // in both directions. The final row can be shorter than the others.
+  // Fit 500 blocks to the available screen with equal dot spacing on both axes.
   const columns = Math.round(Math.sqrt(500 * w / h));
   const rows = Math.ceil(500 / columns);
   const blocks = centerOut(columns, rows, w / h);
-  // Trim the outer corners evenly if the screen fits more than 500 blocks.
-  const corners = [...blocks].sort((a, b) =>
-    Math.hypot(b.x / columns, b.y / rows) - Math.hypot(a.x / columns, a.y / rows));
-  const omit = new Set(corners.slice(0, blocks.length - 500));
+  // The animation starts on a block, but even grids are centered between
+  // blocks. Trim mirrored groups of four, taking opposite corners first.
+  const corners = blocks.map(block => {
+    const x = block.x + (columns % 2 ? 0 : .5);
+    const y = block.y + (rows % 2 ? 0 : .5);
+    return {block, radius: Math.hypot(x / columns, y / rows), inset: Math.abs(x), diagonal: x * y};
+  });
+  corners.sort((a, b) => b.radius - a.radius || b.inset - a.inset || b.diagonal - a.diagonal);
+  const omit = new Set(corners.slice(0, blocks.length - 500).map(corner => corner.block));
   const points = [];
   let left = 0, right = 0, top = 0, bottom = 0;
   for (const block of blocks) {
