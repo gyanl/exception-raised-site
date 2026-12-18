@@ -31,12 +31,6 @@ canvas, figure, .dot-track { display: none; margin: 0 }
 .scale-view h2 { font-size: clamp(66px, min(8vw, 14svh), 148px); line-height: 1; letter-spacing: -.06em }
 #talent h2 { font-variant-numeric: tabular-nums }
 .scale-view figure { display: block }
-.purpose .scale-view p {
-  margin: 0 auto 1.2svh;
-  font-size: clamp(17px, min(1.65vw, 3svh), 28px);
-  max-width: 64ch;
-  color: var(--ink);
-}
 .scale-view figcaption { color: var(--copy); text-wrap: balance }
 .scale-view h3 {
   color: var(--ink);
@@ -70,17 +64,40 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   .draw #output { height: 340svh; margin-bottom: -200svh }
   .draw #researchers { scroll-margin-top: -100svh }
   .draw #researchers::after { content: ""; display: block; height: 100svh }
-  .draw .scale-view, .draw .researcher-view { position: sticky; top: 0 }
-  .draw .researcher-view {
-    min-height: 100lvh;
-    clip-path: circle(0px);
+  .draw .scale-view, .draw .researcher-stage { position: sticky; top: 0 }
+  /* The scroll distance stays at 100svh. Cover the extra space when
+     browser controls retract without resizing the graph or the mask. */
+  .draw .researcher-stage {
+    height: 100lvh;
+    margin-inline: calc(-1 * var(--inset, 0px));
+    overflow: clip;
+  }
+  .draw .researcher-mask {
+    position: absolute;
+    top: calc(var(--origin-y) - var(--mask-radius));
+    left: calc(50% - var(--mask-radius));
+    height: calc(2 * var(--mask-radius));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    transform: scale(0);
+    will-change: transform;
+  }
+  .draw #researchers .researcher-view {
+    position: absolute;
+    top: calc(var(--mask-radius) - var(--origin-y));
+    left: calc(50% - var(--stage-width) / 2);
+    width: var(--stage-width);
+    height: 100lvh;
+    padding-inline: var(--inset);
+    border-image: none;
+    transform-origin: 50% var(--origin-y);
+    will-change: transform;
   }
 }
 @media (max-width: 700px) {
   .draw .scale-view { padding-block: 4svh }
-  .purpose .scale-view p { font-size: clamp(16px, 4.6vw, 21px) }
 }
-.dark canvas { filter: invert(1) }
 .purpose .dark ::selection { background: var(--paper); color: var(--night) }
 .story section {
   position: relative;
@@ -88,7 +105,7 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   grid-template-columns: repeat(2, minmax(0,1fr));
   align-items: center;
   gap: 10%;
-  padding: 6vh 2%;
+  padding: 6svh 2%;
   min-height: 60svh;
   scroll-margin-top: 5svh;
 }
@@ -116,7 +133,7 @@ canvas, figure, .dot-track { display: none; margin: 0 }
   width: min(90%, 56svh);
   aspect-ratio: 1;
 }
-#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: none; filter: none }
+#researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: none }
 #researchers canvas + canvas { pointer-events: none }
 #researchers figcaption { align-self: end; color: var(--copy) }
 #researchers h2 { color: var(--ink); margin-bottom: 1.7svh; font-size: min(7.6svh, clamp(36px, 4.5vw, 90px)) }

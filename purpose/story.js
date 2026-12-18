@@ -5,6 +5,8 @@ const firstDot = document.querySelector('.first-dot');
 const chapters = [...story.querySelectorAll('section')];
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
 const researchers = document.querySelector('#researchers');
+const researcherStage = researchers.querySelector('.researcher-stage');
+const mask = researchers.querySelector('.researcher-mask');
 const researcherView = researchers.querySelector('.researcher-view');
 const network = researcherView.querySelector('canvas');
 const label = researcherView.querySelector('.researcher-label');
@@ -80,13 +82,23 @@ function prepareTile(pitch) {
   tile.width = Math.ceil(10.5 * step);
   tile.height = Math.ceil(10 * rowStep * step);
   const ink = tile.getContext('2d');
-  ink.fillStyle = '#111';
+  ink.fillStyle = '#eee';
   for (const {x, y} of hundred) {
     dot(ink, tile.width / 2 + (x - midX) * step, tile.height / 2 + (y - midY) * step, step * .3);
   }
   ink.fill();
 }
 
+// Prefix bounds let a partial tile use the same zoom as the full field.
+// Store one pattern of 100 dots and one origin per tile.
+const partial = [];
+for (const {x, y} of hundred) {
+  const prev = partial.at(-1);
+  partial.push({
+    left: Math.min(prev?.left ?? 0, x), right: Math.max(prev?.right ?? 0, x),
+    top: Math.min(prev?.top ?? 0, y), bottom: Math.max(prev?.bottom ?? 0, y)
+  });
+}
 let field;
 function layout(w, h) {
   // Account for the shorter rows in the hexagonal lattice.
@@ -103,21 +115,19 @@ function layout(w, h) {
   });
   corners.sort((a, b) => b.radius - a.radius || b.inset - a.inset || b.diagonal - a.diagonal);
   const omit = new Set(corners.slice(0, blocks.length - 500).map(corner => corner.block));
-  const points = [];
+  const tiles = [];
+  const full = partial[99];
   let left = 0, right = 0, top = 0, bottom = 0;
   for (const block of blocks) {
     if (omit.has(block)) continue;
-    for (const point of hundred) {
-      const x = block.x * 11.5 + point.x;
-      const y = block.y * 11.5 * rowStep + point.y;
-      left = Math.min(left, x);
-      right = Math.max(right, x);
-      top = Math.min(top, y);
-      bottom = Math.max(bottom, y);
-      points.push({x, y, left, right, top, bottom});
-    }
+    const x = block.x * 11.5, y = block.y * 11.5 * rowStep;
+    tiles.push({x, y, left, right, top, bottom});
+    left = Math.min(left, x + full.left);
+    right = Math.max(right, x + full.right);
+    top = Math.min(top, y + full.top);
+    bottom = Math.max(bottom, y + full.bottom);
   }
-  return {w, h, points};
+  return {w, h, tiles};
 }
 
 // Sticky positioning handles motion. Measure the destination only when
@@ -133,19 +143,18 @@ function measureIntro() {
   intro = {y, radius: radius * size, headingBottom, fade: Math.min(100, rect.height * .28)};
   firstDot.style.setProperty('--pin', `${y - radius}px`);
   firstDot.style.transform = size < 1 ? `scale(${size})` : '';
-  requestDraw();
 }
 
 function drawIntro(top) {
   const {y, radius, headingBottom, fade} = intro;
   if (scaleCanvas.style.visibility !== 'hidden') {
     // Reset the hidden network on entry, including jumps back to the top.
-    revealResearchers();
+    revealResearchers(0);
     firstDot.style.visibility = '';
     scaleCanvas.style.visibility = 'hidden';
     counter.textContent = '1';
     talent.style.removeProperty('--reveal');
-    if (field) field.zoom = null;
+    if (field) field.zoom = field.count = null;
   }
   // Only change the fill while the boundary crosses the dot.
   const edge = clamp((top - y + radius) / (2 * radius));
@@ -153,21 +162,15 @@ function drawIntro(top) {
   scaleHeading.style.opacity = smooth((y - radius - top - headingBottom) / fade);
 }
 
-function revealProgress(section, bounds) {
-  const view = section.firstElementChild.getBoundingClientRect();
-  const travel = bounds.height - view.height * (section === output ? 2 : 1);
-  const progress = still.matches || travel <= 0 ? 1 : clamp(-bounds.top / travel);
-  section.style.setProperty('--reveal', smooth((progress - .87) / .09));
-  return progress;
+function setReveal(section, value) {
+  if (section.style.getPropertyValue('--reveal') !== String(value)) {
+    section.style.setProperty('--reveal', value);
+  }
 }
 
-function drawTalent(bounds) {
-  firstDot.style.visibility = still.matches ? '' : 'hidden';
-  scaleCanvas.style.visibility = '';
-  scaleHeading.style.opacity = '';
-  firstDot.style.removeProperty('--edge');
-  if (bounds.top > innerHeight || bounds.bottom <= 0) return;
-  const rect = scaleCanvas.getBoundingClientRect();
+function drawTalent(progress) {
+  setReveal(talent, smooth((progress - .87) / .09));
+  const rect = page.field;
   // Work in device pixels so each hundred has identical coverage, including
   // on high-density screens and at fractional browser zoom levels.
   const scale = devicePixelRatio;
@@ -180,7 +183,6 @@ function drawTalent(bounds) {
     field = layout(w, h);
   }
 
-  const progress = revealProgress(talent, bounds);
   const stage = clamp(progress / .86) * (milestones.length - 1);
   const i = Math.min(milestones.length - 2, Math.floor(stage));
   const k = smooth((stage - i) / .96);
@@ -188,21 +190,25 @@ function drawTalent(bounds) {
   if (zoom === field.zoom) return;
   field.zoom = zoom;
   const count = Math.round(zoom);
-  counter.textContent = number.format(count) + (count === 50000 ? '+' : '');
+  if (field.count !== count) {
+    field.count = count;
+    counter.textContent = number.format(count) + (count === 50000 ? '+' : '');
+  }
 
   const ctx = scaleCanvas.getContext('2d');
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#111';
+  ctx.fillStyle = '#eee';
   // Look a little ahead so the camera moves continuously before a new
   // row or block appears, even when scrolling the sequence in reverse.
   let left = 0, right = 0, top = 0, bottom = 0;
   for (let j = 0; j < 32; j++) {
     const index = Math.min(49999, Math.round(zoom + (zoom - 1) * j / 80) - 1);
-    const bounds = field.points[index];
-    left += bounds.left / 32;
-    right += bounds.right / 32;
-    top += bounds.top / 32;
-    bottom += bounds.bottom / 32;
+    const block = field.tiles[Math.floor(index / 100)];
+    const part = partial[index % 100];
+    left += Math.min(block.left, block.x + part.left) / 32;
+    right += Math.max(block.right, block.x + part.right) / 32;
+    top += Math.min(block.top, block.y + part.top) / 32;
+    bottom += Math.max(block.bottom, block.y + part.bottom) / 32;
   }
   const pitch = Math.min(w / (right - left + 2), h / (bottom - top + 2), 135 * scale);
   const ox = (w - pitch * (left + right)) / 2;
@@ -212,14 +218,15 @@ function drawTalent(bounds) {
   const complete = count < 500 ? 0 : count - count % 100;
   if (complete) prepareTile(pitch);
   for (let n = 0; n < complete; n += 100) {
-    const {x, y} = field.points[n];
+    const {x, y} = field.tiles[n / 100];
     ctx.drawImage(tile, Math.round(ox + (x + midX) * pitch - tile.width / 2),
                         Math.round(oy + (y + midY) * pitch - tile.height / 2));
   }
   ctx.beginPath();
   for (let n = complete; n < count; n++) {
-    const {x, y} = field.points[n];
-    dot(ctx, ox + x * pitch, oy + y * pitch, pitch * .3);
+    const block = field.tiles[Math.floor(n / 100)];
+    const point = hundred[n % 100];
+    dot(ctx, ox + (block.x + point.x) * pitch, oy + (block.y + point.y) * pitch, pitch * .3);
   }
   ctx.fill();
 }
@@ -246,45 +253,27 @@ function sharePitch(w, h, growth) {
   return Math.min(135, w / (2 + 10 * span), h / (2 + 8.5 * span));
 }
 
-// Native sticky positioning keeps both panels still during the reveal.
-// Only the clip changes, even when mobile scrolling runs ahead of JS.
-function revealResearchers() {
-  const bounds = researchers.getBoundingClientRect();
-  const panel = output.firstElementChild;
-  const t = still.matches ? 1 : clamp(-bounds.top / panel.offsetHeight);
-  const growth = smooth((t - .06) / .8);
-  const revealing = growth < 1;
-  if (researchers.inert !== revealing) researchers.inert = revealing;
-  drawGraph?.(bounds.bottom > 0 && bounds.top < innerHeight, !revealing);
-
+// Scale a round overflow clip and cancel that scale on its contents.
+// With a shared origin the graph stays pixel-aligned as the circle opens.
+let lastGrowth;
+function revealResearchers(growth) {
+  if (growth === lastGrowth) return;
+  lastGrowth = growth;
+  researchers.inert = growth < 1;
   if (still.matches || !growth) {
-    researcherView.style.clipPath = '';
-    panel.style.removeProperty('--reveal');
+    mask.style.transform = researcherView.style.transform = '';
     return;
   }
-  if (!revealing) {
-    researcherView.style.clipPath = 'none';
-    panel.style.setProperty('--reveal', 0);
-    return;
-  }
-  const rect = outputCanvas.getBoundingClientRect();
-  const y = rect.top - panel.getBoundingClientRect().top + rect.height / 2;
-  const radius = Math.hypot(document.documentElement.clientWidth / 2,
-    Math.max(y, researcherView.offsetHeight - y));
-  const spread = mix(sharePitch(rect.width, rect.height, 1) * .31, radius + 1, growth);
-  panel.style.setProperty('--reveal', 1 - smooth((growth - .04) / .17));
-  researcherView.style.clipPath = `circle(${spread}px at 50% ${y}px)`;
+  const scale = mix(page.dotRatio, 1, growth);
+  mask.style.transform = `scale(${scale})`;
+  researcherView.style.transform = `scale(${1 / scale})`;
 }
 
 let lastShare;
-function drawShare() {
-  const bounds = output.getBoundingClientRect();
-  if (bounds.top > innerHeight || bounds.bottom < 0) return;
-  const progress = revealProgress(output, bounds);
+function drawShare(progress) {
   // The finished rings stay still underneath the expanding background.
-  const key = [progress, outputCanvas.clientWidth, outputCanvas.clientHeight, devicePixelRatio];
-  if (lastShare && key.every((value, i) => value === lastShare[i])) return;
-  lastShare = key;
+  if (lastShare === progress) return;
+  lastShare = progress;
   const {ctx, w, h} = surface(outputCanvas);
   const growth = smooth(progress / .72);
   const unit = sharePitch(w, h, growth);
@@ -518,7 +507,7 @@ function researcherGraph(data) {
     active = visible;
     if (selected && (!interactive || !active)) select();
     if (!active) return;
-    if (steps || network.clientWidth !== Math.round(scale * 1000) || pixelRatio !== devicePixelRatio) queueGraph();
+    if (steps || page.plotSize !== Math.round(scale * 1000) || pixelRatio !== devicePixelRatio) queueGraph();
   };
 }
 
@@ -540,7 +529,7 @@ function countryGraph(cell, row) {
     };
   });
   cell.prepend(svg);
-  let dragged, previous, steps = 100;
+  let dragged, previous, steps = 0;
 
   function place(node, x, y) {
     const d = Math.hypot(x, y);
@@ -566,6 +555,10 @@ function countryGraph(cell, row) {
     }
   }
 
+  // Settle each small layout once. Only the staggered scale changes
+  // during the scroll reveal. A drag restarts the springs.
+  for (let i = 0; i < 100; i++) tick();
+
   svg.addEventListener('pointerdown', event => {
     if (still.matches || event.button || dragged) return;
     dragged = nodes.find(node => node.circle === event.target);
@@ -588,18 +581,20 @@ function countryGraph(cell, row) {
   return function draw(progress) {
     const t = smooth((progress - row * .06) / .73);
     if (t === previous && (!steps || t <= .55)) return;
+    const growing = previous !== t;
     previous = t;
-    svg.style.visibility = t ? '' : 'hidden';
+    if (growing) svg.style.visibility = t ? '' : 'hidden';
     if (!t) return;
-    // Start the simulation as the dots clear the central label.
-    if (t > .55 && steps) {
+    const moving = t > .55 && steps > 0;
+    if (moving) {
       const iterations = still.matches ? steps : Math.min(steps, 2);
       for (let i = 0; i < iterations; i++) tick();
       steps -= iterations;
       if (steps) requestDraw();
     }
     nodes.forEach(({group, circle, line, x, y}, i) => {
-      group.setAttribute('transform', 'scale(' + smooth((t - i * .025) / .77) + ')');
+      if (growing) group.setAttribute('transform', 'scale(' + smooth((t - i * .025) / .77) + ')');
+      if (!moving && line.hasAttribute('x2')) return;
       line.setAttribute('x2', x);
       line.setAttribute('y2', y);
       circle.setAttribute('cx', x);
@@ -614,44 +609,102 @@ const tables = chapters.slice(2).map(section => [...section.querySelectorAll('td
   cell, fraction: parseInt(cell.textContent, 10) / 100
 })));
 
+const flowers = document.querySelector('.flowers');
+const charts = chapters.slice(1).map(section => section.querySelector('table'));
+let page;
+
+// Measure layout separately from scrolling. The pinned panel is 100svh,
+// independent of mobile toolbar movement. The backdrop covers 100lvh.
+function measurePage() {
+  const top = element => element.getBoundingClientRect().top + scrollY;
+  const panel = output.firstElementChild.getBoundingClientRect();
+  const dots = outputCanvas.getBoundingClientRect();
+  const height = panel.height;
+  const width = document.documentElement.clientWidth;
+  const stageHeight = researcherStage.offsetHeight;
+  const y = dots.top - panel.top + dots.height / 2;
+  const radius = Math.ceil(Math.hypot(width / 2, Math.max(y, stageHeight - y))) + 1;
+  page = {
+    height, visible: Math.max(height, stageHeight), dpr: devicePixelRatio,
+    talent: top(talent), output: top(output), network: top(researchers),
+    end: top(researchers) + researchers.offsetHeight, flowers: top(flowers),
+    field: scaleCanvas.getBoundingClientRect(),
+    dotRatio: sharePitch(dots.width, dots.height, 1) * .31 / radius,
+    plotSize: network.clientWidth,
+    charts: charts.map(table => ({
+      top: top(table), travel: Math.min(height * .42, table.offsetHeight * .85)
+    }))
+  };
+  measureIntro();
+  researcherStage.style.setProperty('--inset', `${panel.left}px`);
+  researcherStage.style.setProperty('--stage-width', `${width}px`);
+  researcherStage.style.setProperty('--origin-y', `${y}px`);
+  researcherStage.style.setProperty('--mask-radius', `${radius}px`);
+  lastShare = lastGrowth = undefined;
+  requestDraw();
+}
+
 function render() {
   frame = 0;
-  const bounds = talent.getBoundingClientRect();
-  if (!still.matches && bounds.top > 0) {
-    drawIntro(bounds.top);
+  const y = scrollY;
+  const {height, visible} = page;
+  if (!still.matches && y < page.talent) {
+    drawIntro(page.talent - y);
     return;
   }
-  drawTalent(bounds);
-  drawShare();
-  revealResearchers();
+  if (scaleCanvas.style.visibility || firstDot.style.visibility !== (still.matches ? '' : 'hidden')) {
+    firstDot.style.visibility = still.matches ? '' : 'hidden';
+    scaleCanvas.style.visibility = '';
+    scaleHeading.style.opacity = '';
+    firstDot.style.removeProperty('--edge');
+  }
+  if (y < page.output && y + visible >= page.talent) {
+    drawTalent(still.matches ? 1 : clamp((y - page.talent) / (page.output - page.talent - height)));
+  }
 
-  chapters.forEach((section, i) => {
-    if (i === 0) return;
-    const bounds = section.getBoundingClientRect();
-    if (bounds.top > innerHeight || bounds.bottom < 0) return;
-    const rect = section.querySelector('table').getBoundingClientRect();
-    const progress = still.matches ? 1 : clamp((innerHeight - rect.top) / Math.min(innerHeight * .42, rect.height * .85));
-    if (i === 1) countries.forEach(draw => draw(progress));
-    else tables[i - 2].forEach(({cell, fraction}, row) => {
-      cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
-    });
+  const growth = still.matches ? 1 : smooth(((y - page.network) / height - .06) / .8);
+  if (y + visible >= page.output && y < page.network + height) {
+    const progress = still.matches ? 1 : clamp((y - page.output) / (page.network - page.output));
+    const fade = still.matches ? 1 : 1 - smooth((growth - .04) / .17);
+    setReveal(output, smooth((progress - .87) / .09) * fade);
+    drawShare(progress);
+  }
+  revealResearchers(growth);
+  drawGraph?.(y + visible > page.network && y < page.end, growth === 1);
+  if (y + visible < page.end) return;
+
+  page.charts.forEach((chart, i) => {
+    const progress = still.matches ? 1 : clamp((y + height - chart.top) / chart.travel);
+    if (i === 0) {
+      if (y + visible > chart.top && y < page.charts[1].top) countries.forEach(draw => draw(progress));
+    } else if (progress !== chart.previous) {
+      chart.previous = progress;
+      tables[i - 1].forEach(({cell, fraction}, row) => {
+        cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
+      });
+    }
   });
-  const flowers = document.querySelector('.flowers');
-  const y = flowers.getBoundingClientRect().top;
-  flowers.style.filter = 'grayscale(' + (still.matches ? 0 : smooth((y / innerHeight - .5) * 3)) + ')';
+  const gray = still.matches ? 0 : smooth(((page.flowers - y) / height - .5) * 3);
+  if (gray !== page.gray) {
+    page.gray = gray;
+    flowers.style.filter = `grayscale(${gray})`;
+  }
 }
 
 document.body.classList.add('draw');
-measureIntro();
-const introResize = new ResizeObserver(measureIntro);
-introResize.observe(scaleCanvas);
-introResize.observe(scaleHeading);
+measurePage();
+const resize = new ResizeObserver(measurePage);
+for (const element of [document.querySelector('header'), document.querySelector('.cover'),
+  talent, scaleCanvas, output, outputCanvas, researcherStage, network, story, ...charts]) {
+  resize.observe(element);
+}
 window.addEventListener('scroll', requestDraw, {passive: true});
-window.addEventListener('resize', requestDraw);
-still.addEventListener('change', requestDraw);
-document.fonts.ready.then(requestDraw);
+window.addEventListener('resize', () => {
+  if (page.dpr !== devicePixelRatio) measurePage();
+});
+still.addEventListener('change', measurePage);
+document.fonts.ready.then(measurePage);
 fetch('network.json').then(r => r.json()).then(data => {
   drawGraph = researcherGraph(data);
   requestDraw();
 }).catch(() => network.parentElement.hidden = true);
-requestDraw();
