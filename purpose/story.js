@@ -1,6 +1,7 @@
 // Scroll position drives the reversible transitions. The force layouts
 // continue only until their nodes settle.
 const story = document.querySelector('.story');
+const header = document.querySelector('header');
 const firstDot = document.querySelector('.first-dot');
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
 const nativeScroll = CSS.supports('animation-timeline: scroll(root block)') &&
@@ -645,9 +646,13 @@ function measurePage() {
     field: scaleCanvas.getBoundingClientRect(),
     dotRatio: dotRadius / radius,
     plotSize: network.clientWidth,
-    charts: charts.map(table => ({
-      top: top(table), travel: Math.min(height * .42, table.offsetHeight * .85)
-    }))
+    charts: charts.map(table => {
+      const rect = table.getBoundingClientRect();
+      return {
+        top: rect.top + scrollY, bottom: rect.bottom + scrollY,
+        travel: Math.min(height * .42, rect.height * .85)
+      };
+    })
   };
   measureIntro();
   document.body.style.setProperty('--inset', `${panel.left}px`);
@@ -668,6 +673,7 @@ function render() {
   frame = 0;
   const y = scrollY;
   const {height, visible} = page;
+  header.classList.toggle('pinned', y >= page.end - 1);
   if (!still.matches && y < page.talent) {
     drawIntro(page.talent - y);
     return;
@@ -696,7 +702,7 @@ function render() {
   page.charts.forEach((chart, i) => {
     const progress = still.matches ? 1 : clamp((y + height - chart.top) / chart.travel);
     if (i === 0) {
-      if (y + visible > chart.top && y < page.charts[1].top) countries.forEach(draw => draw(progress));
+      if (y + visible > chart.top && y < chart.bottom) countries.forEach(draw => draw(progress));
     } else if (progress !== chart.previous) {
       chart.previous = progress;
       tables[i - 1].forEach(({cell, fraction}, row) => {
@@ -714,7 +720,7 @@ document.body.classList.add('draw');
 document.body.classList.toggle('native-scroll', nativeScroll);
 measurePage();
 const resize = new ResizeObserver(measurePage);
-for (const element of [document.querySelector('header'), document.querySelector('.cover'),
+for (const element of [header, document.querySelector('.cover'),
   talent, scaleCanvas, output, outputCanvas, researcherStage, network, story, ...charts]) {
   resize.observe(element);
 }

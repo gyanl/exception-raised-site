@@ -40,6 +40,7 @@
   --serif-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14", "ss15", "ss16", "ss17", "ss18";
   --sans-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14";
   --paper: #fcfbf7;
+  --stone: #efede6;
   --ink: #161615;
   --copy: #48484a;
   --night: #303032;
@@ -382,13 +383,15 @@ blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
 table { border-collapse: collapse; width: 100%; margin-top: 30px; font-variant-numeric: tabular-nums }
-.data tbody tr:nth-child(even) { background: #f1f0eb }
+.data tbody tr:nth-child(even) { background: var(--stone) }
 th, td { padding: 12px 0; text-align: left; vertical-align: top }
 th { font-weight: 500 }
 .purpose td { text-align: right; font-family: var(--body) }
 .data main { max-width: 1150px }
 .data table { overflow-wrap: anywhere; font-size: 16px }
-.data th { width: 30%; padding-right: 16px; font-family: var(--body) }
+.data th { font-family: var(--body) }
+.data tr > :first-child { width: 30%; padding-inline: 16px }
+.data tr > :last-child { padding-inline-end: 16px }
 .data h1 { margin-top: 32px }
 .data tbody tr:target { background: #ffe7ae; scroll-margin-top: 22vh }
 
@@ -422,6 +425,8 @@ th { font-weight: 500 }
   #approach h3 { font-size: 26px }
   .process ul { grid-template-columns: repeat(2, 1fr); font-size: 16px }
   .data table { font-size: 14px; table-layout: fixed }
+  .data tr > :first-child { width: 38%; padding-inline: 10px }
+  .data tr > :last-child { padding-inline-end: 10px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
