@@ -340,31 +340,9 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .copy p + p { color: var(--copy); margin-top: .65em }
 .chart {
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 16px;
   padding: clamp(18px, 2vw, 36px);
   min-height: clamp(320px, 33vw, 510px);
 }
-.chart details { font-size: 14px; color: var(--copy); text-align: center }
-.chart summary {
-  justify-content: center;
-  width: fit-content;
-  margin: auto;
-  padding: 9px 15px;
-  border-radius: var(--radius);
-  background: var(--stone);
-  font: inherit;
-  font-feature-settings: inherit;
-  letter-spacing: normal;
-}
-.chart summary::after { content: none }
-.dark .chart summary { background: #ffffff14 }
-.chart summary:is(:hover, :focus-visible), .chart details[open] summary {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 13%, var(--surface));
-}
-.chart details[open] summary { margin-bottom: 12px }
-.chart details p { max-width: 46ch; margin: 0 auto 8px; text-wrap: pretty }
 .chart table { margin: 0; font-size: 16px }
 .chart .india { --accent: var(--blue) }
 .chart .india th, .chart .india td { color: var(--blue) }
