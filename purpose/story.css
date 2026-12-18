@@ -69,8 +69,12 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 .draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
 .draw figure[hidden] { display: none }
 .draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
-#researchers canvas { aspect-ratio: 1 }
+#researchers canvas { aspect-ratio: 1; filter: none }
 #researchers figcaption { min-height: 2.5em }
+@media (min-width: 701px) {
+  #researchers { grid-template-columns: .92fr 1.08fr; gap: 6% }
+  #researchers canvas { max-width: max(350px, 75svh) }
+}
 .story h2 { font-size: clamp(36px, 4.5vw, 90px) }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }

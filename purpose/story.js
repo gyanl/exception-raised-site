@@ -15,7 +15,7 @@ function smooth(x) {
   return t * t * (3 - 2 * t);
 }
 
-let graph, focus = -1, frame = 0;
+let drawGraph, frame = 0;
 function requestDraw() {
   if (!frame) frame = requestAnimationFrame(render);
 }
@@ -253,59 +253,172 @@ function drawShare() {
   }
 }
 
-function drawGraph(progress) {
-  if (!graph) return;
-  const {ctx, w, h} = surface(network);
-  const xy = graph.nodes.map(([x, y], i) => {
-    const k = smooth((progress - (i % 11) / 54) / .8);
-    return [mix(.5, x, k) * w, mix(.5, .5 + (y - .5) * 1.8, k) * h];
+// Simulate in a fixed coordinate space so resizing doesn't restart the layout.
+function researcherGraph(data) {
+  const nodes = data.nodes.map(([x, y, name]) => ({
+    x: (x - .5) * 960, y: (y - .5) * 1728, vx: 0, vy: 0, name, links: []
+  }));
+  const edges = data.edges.map(([i, j]) => {
+    const a = nodes[i], b = nodes[j];
+    a.links.push(b);
+    b.links.push(a);
+    return [a, b];
   });
-  const near = new Set([focus]);
-  ctx.strokeStyle = focus < 0 ? '#999' : '#ddd';
-  ctx.lineWidth = .7;
-  ctx.beginPath();
-  for (const [a, b] of graph.edges) {
-    ctx.moveTo(...xy[a]);
-    ctx.lineTo(...xy[b]);
-    if (a === focus) near.add(b);
-    if (b === focus) near.add(a);
+  let selected, dragged, scale;
+  let steps = 140;
+
+  function tick() {
+    // Springs pull collaborators together. Divide the load at busy hubs.
+    for (const [a, b] of edges) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const force = .24 * (length - 26) / length;
+      const pullA = force / a.links.length, pullB = force / b.links.length;
+      a.vx += dx * pullA;
+      a.vy += dy * pullA;
+      b.vx -= dx * pullB;
+      b.vy -= dy * pullB;
+    }
+
+    // Only check neighbouring cells for short-range repulsion.
+    const cells = new Map();
+    for (const a of nodes) {
+      const cell = Math.floor(a.x / 48) + 32 * Math.floor(a.y / 48);
+      for (let row = -32; row <= 32; row += 32) {
+        for (let column = -1; column <= 1; column++) {
+          const others = cells.get(cell + row + column);
+          if (!others) continue;
+          for (const b of others) {
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d >= 48 || !d) continue;
+            const push = (.045 * (48 - d) + .5 * Math.max(0, 21 - d)) / d;
+            a.vx += dx * push;
+            a.vy += dy * push;
+            b.vx -= dx * push;
+            b.vy -= dy * push;
+          }
+        }
+      }
+      if (!cells.has(cell)) cells.set(cell, []);
+      cells.get(cell).push(a);
+    }
+    for (const node of nodes) {
+      if (node === dragged) {
+        node.vx = node.vy = 0;
+        continue;
+      }
+      node.vx = (node.vx - node.x * .00065) * .64;
+      node.vy = (node.vy - node.y * .00065) * .64;
+      place(node, node.x + node.vx, node.y + node.vy);
+    }
   }
-  ctx.stroke();
-  ctx.beginPath();
-  for (const [x, y] of xy) dot(ctx, x, y, Math.max(1.25, w * .0034));
-  ctx.fillStyle = focus < 0 ? '#111' : '#aaa';
-  ctx.fill();
-  if (focus >= 0) {
-    ctx.fillStyle = ctx.strokeStyle = '#111';
-    ctx.lineWidth = 1.3;
+
+  function place(node, x, y) {
+    const limit = Math.max(1, Math.hypot(x, y) / 483);
+    node.x = x / limit;
+    node.y = y / limit;
+  }
+
+  function select(node) {
+    if (node === selected) return;
+    selected = node;
+    network.style.cursor = node && !still.matches ? 'grab' : '';
+    label.textContent = node ? node.name : caption;
+    requestDraw();
+  }
+
+  function point(event) {
+    const rect = network.getBoundingClientRect();
+    return [(event.clientX - rect.left - rect.width / 2) / scale,
+            (event.clientY - rect.top - rect.height / 2) / scale];
+  }
+
+  function nearest(event) {
+    if (!scale) return;
+    const [x, y] = point(event);
+    let closest, distance = 15 / scale;
+    for (const node of nodes) {
+      const d = Math.hypot(node.x - x, node.y - y);
+      if (d < distance) { closest = node; distance = d; }
+    }
+    return closest;
+  }
+
+  network.addEventListener('pointermove', event => {
+    if (dragged) {
+      place(dragged, ...point(event));
+      steps = 80;
+      requestDraw();
+    } else if (event.pointerType !== 'touch') select(nearest(event));
+  });
+  network.addEventListener('pointerleave', event => {
+    if (!dragged && event.pointerType !== 'touch') select();
+  });
+  network.addEventListener('pointerdown', event => {
+    if (event.button || event.pointerType === 'touch') return;
+    select(nearest(event));
+    if (!selected || still.matches) return;
+    dragged = selected;
+    network.style.cursor = 'grabbing';
+    network.setPointerCapture(event.pointerId);
+  });
+  network.addEventListener('lostpointercapture', () => {
+    if (!dragged) return;
+    dragged = null;
+    network.style.cursor = 'grab';
+    steps = 100;
+    requestDraw();
+  });
+  network.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'touch') return;
+    const node = nearest(event);
+    select(node === selected ? null : node);
+  });
+
+  return function draw(t) {
+    if (t === 0) return;
+    const iterations = still.matches ? steps : Math.min(steps, 2);
+    for (let i = 0; i < iterations; i++) tick();
+    steps -= iterations;
+    if (steps) requestDraw();
+
+    const {ctx, w, h} = surface(network);
+    scale = Math.min(w, h) / 1000 * smooth(t);
+    const radius = 7.5 * scale;
+    ctx.translate(w / 2, h / 2);
+    ctx.lineWidth = Math.max(1, scale * 1.85);
+    ctx.strokeStyle = selected ? '#48484a' : '#878789';
     ctx.beginPath();
-    for (const i of near) {
-      ctx.moveTo(...xy[focus]);
-      ctx.lineTo(...xy[i]);
+    for (const [a, b] of edges) {
+      ctx.moveTo(a.x * scale, a.y * scale);
+      ctx.lineTo(b.x * scale, b.y * scale);
     }
     ctx.stroke();
+    ctx.fillStyle = selected ? '#616163' : '#eee';
     ctx.beginPath();
-    for (const i of near) dot(ctx, ...xy[i], i === focus ? 5 : 3);
+    for (const n of nodes) dot(ctx, n.x * scale, n.y * scale, radius);
     ctx.fill();
-  }
-}
-
-function highlight(event) {
-  if (!graph) return;
-  const {clientWidth, clientHeight} = network;
-  const {offsetX, offsetY} = event;
-  let closest = -1, distance = 15;
-  if (event.type !== 'pointerleave') {
-    graph.nodes.forEach(([x, y], i) => {
-      const d = Math.hypot(offsetX - x * clientWidth,
-        offsetY - (.5 + (y - .5) * 1.8) * clientHeight);
-      if (d < distance) { closest = i; distance = d; }
-    });
-  }
-  if (focus === closest) return;
-  focus = closest;
-  label.textContent = focus < 0 ? caption : graph.nodes[focus][2];
-  requestDraw();
+    if (selected) {
+      ctx.fillStyle = ctx.strokeStyle = '#fcfbf7';
+      ctx.lineWidth = Math.max(1, scale * 2.2);
+      ctx.beginPath();
+      for (const n of selected.links) {
+        ctx.moveTo(selected.x * scale, selected.y * scale);
+        ctx.lineTo(n.x * scale, n.y * scale);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (const n of selected.links) dot(ctx, n.x * scale, n.y * scale, radius);
+      ctx.fill();
+      ctx.beginPath();
+      dot(ctx, selected.x * scale, selected.y * scale, radius * 1.55);
+      ctx.strokeStyle = '#303032';
+      ctx.lineWidth = Math.max(1.5, scale * 4);
+      ctx.stroke();
+      ctx.fill();
+    }
+  };
 }
 
 // One ring per researcher, with one connected dot per domestic collaborator.
@@ -350,7 +463,7 @@ function render() {
     const element = canvas || section.querySelector('table');
     const rect = element.getBoundingClientRect();
     const progress = still.matches ? 1 : clamp((innerHeight - rect.top) / Math.min(innerHeight * .42, rect.height * .85));
-    if (i === 0) drawGraph(progress);
+    if (i === 0) drawGraph?.(progress);
     else if (i === 1) drawCollaborators(progress);
     else tables[i - 2].forEach(({cell, fraction}, row) => {
       cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
@@ -364,12 +477,10 @@ function render() {
 document.body.classList.add('draw');
 window.addEventListener('scroll', requestDraw, {passive: true});
 window.addEventListener('resize', requestDraw);
-network.addEventListener('pointermove', highlight);
-network.addEventListener('pointerleave', highlight);
 still.addEventListener('change', requestDraw);
 document.fonts.ready.then(requestDraw);
 fetch('network.json').then(r => r.json()).then(data => {
-  graph = data;
+  drawGraph = researcherGraph(data);
   requestDraw();
 }).catch(() => network.parentElement.hidden = true);
 requestDraw();
