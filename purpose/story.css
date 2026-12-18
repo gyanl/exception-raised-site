@@ -282,11 +282,17 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 #insights h2, .insight h3 { font-size: clamp(36px, 4vw, 68px) }
 #insights h2 { max-width: 25ch; margin-inline: auto }
 .insight {
+  --surface: var(--paper);
+  --empty-dot: #d5d2c9;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 10%;
   padding: clamp(32px, 3vw, 52px) 2%;
+}
+.insight.dark {
+  --surface: var(--night);
+  --empty-dot: #555558;
 }
 .insight-links {
   display: flex;
@@ -311,7 +317,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   isolation: isolate;
   width: 2.15em;
   aspect-ratio: 1;
-  color: var(--paper);
+  color: var(--surface);
   font-size: .7em;
   font-feature-settings: normal;
 }
@@ -334,6 +340,8 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   min-height: clamp(320px, 33vw, 510px);
 }
 .chart table { margin: 0; font-size: 16px }
+.chart tr { --accent: var(--country) }
+.dark .chart tr { --accent: color-mix(in srgb, var(--country), white 32%) }
 .chart caption { text-align: center; line-height: 1.35; text-wrap: balance; color: var(--copy) }
 .chart :is(th, td) { padding: 0; vertical-align: middle }
 .draw .chart table {
@@ -346,11 +354,11 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 .draw .chart th { text-align: center; font-size: clamp(13px, 4cqw, 15px) }
 .draw :is(#retention, #opportunity) svg {
   fill: none;
-  stroke: var(--country);
+  stroke: var(--accent);
   stroke-width: .65;
   stroke-linecap: round;
 }
-.draw :is(#retention, #opportunity) path:first-child { stroke: #d5d2c9 }
+.draw :is(#retention, #opportunity) path:first-child { stroke: var(--empty-dot) }
 .draw :is(#retention, #opportunity) td {
   color: color-mix(in srgb, var(--country), var(--ink) 39%);
   font-size: clamp(15px, 4.8cqw, 19px);
@@ -404,7 +412,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   place-items: center;
   font-size: clamp(13px, 4.4cqw, 18px);
 }
-.draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--country); fill: currentColor }
+.draw #collaboration svg { position: absolute; inset: 0; width: 100%; z-index: -2; color: var(--accent); fill: currentColor }
 .draw #collaboration line { stroke-width: 1.2; pointer-events: none }
 @media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
   .draw #collaboration svg { touch-action: none }
@@ -418,12 +426,12 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
   z-index: -1;
   width: 36%;
   aspect-ratio: 1;
-  background: var(--paper);
+  background: var(--surface);
   border-radius: 50%;
-  border: 1px solid var(--country);
+  border: 1px solid var(--accent);
 }
-.draw #collaboration tr:last-child td { color: var(--paper) }
-.draw #collaboration tr:last-child td::before { background: var(--country) }
+.draw #collaboration tr:last-child td { color: var(--surface) }
+.draw #collaboration tr:last-child td::before { background: var(--accent) }
 
 .ending {
   display: grid;
