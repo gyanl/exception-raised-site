@@ -253,12 +253,10 @@ function revealResearchers() {
   drawGraph?.(growth > 0 && bounds.bottom > 0 && bounds.top < innerHeight);
 
   if (still.matches || !growth) {
-    panel.style.removeProperty('--spread');
     panel.style.removeProperty('--reveal');
     return;
   }
   if (t === 1) {
-    panel.style.setProperty('--spread', '150vmax');
     panel.style.setProperty('--reveal', 0);
     return;
   }
@@ -269,16 +267,15 @@ function revealResearchers() {
   const y = rect.top - view.top + rect.height / 2;
   const radius = Math.hypot(Math.max(x, document.documentElement.clientWidth - x), Math.max(y, view.height - y));
   const spread = mix(unit * .31, radius + 1, growth);
-  const graphY = network.parentElement.getBoundingClientRect().top - bounds.top + network.clientHeight / 2;
+  const figure = network.parentElement;
+  const graphY = figure.getBoundingClientRect().top - figure.parentElement.getBoundingClientRect().top + network.clientHeight / 2;
   const settle = smooth((t - .68) / .32);
-  const graphRadius = Math.min(spread * .92, network.clientWidth / 2 * clamp((t - .06) / .68));
 
-  panel.style.setProperty('--bleed', `${-view.left}px`);
   panel.style.setProperty('--reveal', 1 - smooth((growth - .04) / .17));
-  panel.style.setProperty('--origin', `${x}px ${y}px`);
-  panel.style.setProperty('--spread', `${spread}px`);
-  researchers.style.setProperty('--shift', `${(y - graphY) * (1 - settle) - bounds.top}px`);
-  researchers.style.setProperty('--graph-radius', `${graphRadius}px`);
+  researchers.style.setProperty('--pin', `${view.top - bounds.top}px`);
+  researchers.style.setProperty('--origin', `${y}px`);
+  researchers.style.setProperty('--spread', `${spread}px`);
+  researchers.style.setProperty('--shift', `${(y - graphY) * (1 - settle)}px`);
   researchers.style.setProperty('--appear', smooth((t - .7) / .26));
 }
 

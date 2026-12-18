@@ -80,14 +80,14 @@ p { margin: .9em 0 0 }
 p, .grants :is(li, dd), .notes { color: var(--copy) }
 p a:not(:hover), blockquote p { color: var(--ink) }
 main, header, footer { max-width: 1640px; margin: 0 auto }
-header, footer, nav, .brand, .contact, .explore {
+header, footer, nav, .brand, .contact {
   display: flex;
   align-items: center;
   font: 500 17px/1.2 var(--body);
   font-feature-settings: var(--sans-sets);
 }
 header { padding: 26px 0 }
-header a, footer a, .explore { text-decoration: none }
+header a, footer a { text-decoration: none }
 .brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--display); letter-spacing: -.035em; word-spacing: .025em }
 .brand img { width: 32px; transition: transform .5s }
 .brand:hover img { transform: rotate(72deg) }
@@ -121,11 +121,37 @@ nav a[aria-current]::before {
   vertical-align: -.13em;
 }
 .contact::after { --icon: url("icons/arrow-up-right.svg") }
-.explore::after { --icon: url("icons/arrow-down.svg"); transition: transform .25s }
-.more::after { --icon: url("icons/arrow-right.svg"); margin-left: .3em }
-.back::before { --icon: url("icons/arrow-left.svg"); margin-right: .3em }
+.explore::after { --icon: url("icons/arrow-down.svg") }
+.more::after { --icon: url("icons/arrow-right.svg") }
+.grants .more::after { --icon: url("icons/arrow-up-right.svg") }
+.back::before { --icon: url("icons/arrow-left.svg") }
 summary::after { --icon: url("icons/plus.svg") }
 details[open] summary::after { --icon: url("icons/minus.svg") }
+
+/* Start the rule under the label and extend it under the arrow on hover. */
+.explore, .more, .back, #newsletter a {
+  --rule: color-mix(in srgb, currentColor 58%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  padding-block: .22em;
+  font: 400 clamp(21px, 1.7vw, 28px)/1.2 var(--heading);
+  font-feature-settings: var(--serif-sets);
+  letter-spacing: -.025em;
+  text-decoration: none;
+  background: linear-gradient(var(--rule), var(--rule)) left bottom / calc(100% - 1.15em) 1px no-repeat;
+}
+.back { background-position: right bottom }
+#newsletter a { font-size: 18px; background-size: 100% 1px }
+.explore::after, .more::after, .back::before { font-size: .85em }
+:is(.explore, .more, .back):is(:hover, :focus-visible) { background-size: 100% 1px }
+@media (prefers-reduced-motion: no-preference) {
+  .explore, .more, .back { transition: background-size .24s ease-out, color .18s }
+  .explore::after, .more::after, .back::before { transition: transform .24s ease-out }
+  .explore:hover::after { transform: translateY(.12em) }
+  .more:hover::after { transform: translateX(.12em) }
+  .back:hover::before { transform: translateX(-.12em) }
+}
 /* Extend each band to the viewport edges while retaining the content grid. */
 .dark, footer {
   --ink: var(--paper);
@@ -174,7 +200,6 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 #newsletter::backdrop { background: #0007 }
 #newsletter button { position: absolute; right: 4px; top: 4px; padding: 11px; width: 44px }
 #newsletter iframe { width: 100%; height: 340px; border: 0; display: block }
-#newsletter a { font-size: 14px; text-decoration: underline }
 @supports not selector(:popover-open) {
   .signup { display: none }
   #newsletter iframe, #newsletter button { display: none }
@@ -253,8 +278,7 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
   .strand:hover path { stroke: #204cf6; stroke-width: 2.5 }
   .strand:hover svg { z-index: 1 }
 }
-.explore { margin-top: clamp(30px, 5vh, 64px); gap: 8px; font-size: 19px; text-decoration: underline; padding-bottom: 3px }
-.explore:hover::after { transform: translateY(3px) }
+.explore { margin-top: clamp(30px, 5vh, 64px) }
 
 #approach { padding-block: clamp(68px, 7vw, 120px); text-align: center }
 #approach h2, #grantees h2 { font-size: clamp(40px, 4.2vw, 78px) }
@@ -265,7 +289,6 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 #approach ol { text-align: left; margin-top: clamp(54px, 6vw, 94px); gap: 4vw }
 #approach img { width: 68px; margin-bottom: 36px }
 #approach p { font-size: 17px; max-width: 35ch }
-.more { font: 500 22px var(--body); font-feature-settings: var(--sans-sets) }
 
 #grantees { padding-block: clamp(56px, 7vw, 112px) }
 #grantees h2 { text-align: center }
@@ -371,7 +394,7 @@ th { font-weight: 500 }
   .strand:nth-child(even) { display: none }
   .hero h1 { font-size: clamp(31px, 8.9vw, 52px); line-height: 1.06; max-width: 18ch }
   .hero br { display: none }
-  .explore { font-size: 17px; margin-top: 36px }
+  .explore { margin-top: 36px }
   .notes { flex-direction: column; gap: 0 }
   .notes li + li::before { content: none }
   #approach ol { grid-template-columns: 1fr; gap: 42px; margin-top: 50px }

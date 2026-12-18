@@ -1,13 +1,17 @@
 .purpose { --ink: #111; --nav-height: 84px }
 .purpose ::selection { background: #111; color: white }
-.cover { padding-block: 36px; display: grid; justify-items: start; gap: 32px }
-.cover h1 { font-size: clamp(32px, 3.3vw, 68px) }
-.cover .explore { margin: 0; font-size: clamp(min(5.5vw, 22px), 2vw, 36px) }
+.cover { padding-block: 36px; display: grid; justify-items: center; gap: 24px }
+.cover h1 {
+  max-width: 18ch;
+  text-align: center;
+  font-size: clamp(min(9vw, 32px), 3.3vw, 68px);
+}
+.cover .explore { margin: 0 }
 canvas, figure, .first-dot { display: none; margin: 0 }
 .draw .cover {
   position: relative;
   min-height: calc(100svh - var(--nav-height));
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr;
 }
 .draw .first-dot {
   display: block;
@@ -31,6 +35,12 @@ canvas, figure, .first-dot { display: none; margin: 0 }
   color: var(--ink);
 }
 .scale-view figcaption { color: var(--copy); text-wrap: balance }
+.scale-view h3 {
+  color: var(--ink);
+  font-size: clamp(24px, min(2.6vw, 4.5svh), 48px);
+  margin: 0 auto 1.2svh;
+  max-width: 48ch;
+}
 .draw #output h2, .draw .scale-view figcaption {
   opacity: var(--reveal, 0);
   transform: translateY(calc((1 - var(--reveal, 0)) * 10px));
@@ -52,15 +62,7 @@ canvas, figure, .first-dot { display: none; margin: 0 }
   .draw #talent { height: 370svh }
   /* The final viewport is shared with the incoming researcher network. */
   .draw #output { height: 340svh; margin-bottom: -100svh }
-  .draw #output .scale-view::after {
-    content: "";
-    position: absolute;
-    inset: 0 var(--bleed, 0px);
-    background: var(--night);
-    clip-path: circle(var(--spread, 0px) at var(--origin, center));
-    pointer-events: none;
-  }
-  .draw #researchers { min-height: 100svh }
+  .draw .researcher-view { min-height: 100svh }
   .draw .scale-view { position: sticky; top: 0 }
 }
 @media (max-width: 700px) {
@@ -83,7 +85,8 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 .draw figure { display: grid; justify-items: center; gap: 24px; min-width: 0 }
 .draw figure[hidden] { display: none }
 .draw figure canvas { display: block; min-width: 0; max-width: 100%; width: 100%; aspect-ratio: 1.25 }
-#researchers {
+#researchers { display: block; min-height: 0; padding: 0; scroll-margin-top: 0 }
+.researcher-view {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -91,18 +94,19 @@ canvas, figure, .first-dot { display: none; margin: 0 }
   text-align: center;
   gap: clamp(18px, 3svh, 40px);
   padding: clamp(36px, 5svh, 80px) 0;
-  scroll-margin-top: 0;
 }
 #researchers figure { width: 100%; gap: 2svh }
 #researchers canvas { grid-area: 1 / 1; aspect-ratio: 1; max-width: max(340px, 62svh); filter: none }
 #researchers canvas + canvas { pointer-events: none }
 #researchers figcaption { color: var(--copy); min-height: 1.25em }
 #researchers .more { margin: 0 }
-/* During the handoff, the expanding 1% dot supplies the background. */
-#researchers.entering { background: transparent; border-image: none }
+/* The same circular edge reveals both the network and its background. */
+#researchers.entering .researcher-view {
+  transform: translateY(var(--pin));
+  clip-path: circle(var(--spread) at 50% var(--origin));
+}
 #researchers.entering :is(h2, figcaption, .more, canvas) { transform: translateY(var(--shift)) }
 #researchers.entering :is(h2, figcaption, .more) { opacity: var(--appear) }
-#researchers.entering canvas { clip-path: circle(var(--graph-radius)) }
 .story :is(h2, h3) { font-size: clamp(36px, 4.5vw, 90px) }
 #insights { max-width: 28ch; margin-inline: auto; text-align: center; padding-top: 10svh }
 @media (min-width: 701px) and (min-height: 501px) and (prefers-reduced-motion: no-preference) {
@@ -110,7 +114,7 @@ canvas, figure, .first-dot { display: none; margin: 0 }
 }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 500 14px var(--body); font-feature-settings: var(--sans-sets) }
 .purpose main p { font: 500 clamp(21px, 1.85vw, 32px)/1.36 var(--body); font-feature-settings: var(--sans-sets); max-width: 32ch }
-.more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }
+.more { margin-top: 30px }
 figcaption, caption { font: 500 clamp(16px, 1.35vw, 24px)/1.22 var(--body); font-feature-settings: var(--sans-sets); text-align: center; text-wrap: balance }
 caption { text-align: left; padding-bottom: 28px }
 table { margin: 0; table-layout: fixed }

@@ -24,9 +24,9 @@
   };
   const roles = {
     headings: { label: 'Headings', family: 'Timeless Serif Text', cut: 'Regular',
-      selector: 'h1, h2, h3, dt, summary' },
+      selector: 'h1, h2, h3, dt, summary, .explore, .more, .back, #newsletter a' },
     body: { label: 'Body text', family: 'Timeless Sans', cut: 'Medium',
-      selector: 'body, header, nav, footer, .contact, .explore, .more, .process ul, .purpose main p, .copy small, figcaption, caption, th, td' }
+      selector: 'body, header, nav, footer, .contact, .process ul, .purpose main p, .copy small, figcaption, caption, th, td' }
   };
 
   const panel = document.createElement('div');
