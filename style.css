@@ -117,40 +117,32 @@ nav {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  width: 330px;
 }
 nav a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   min-height: 44px;
-  padding-inline: clamp(10px, 1.3vw, 25px);
+  font: 400 1.21em/1 var(--heading);
+  font-feature-settings: var(--serif-sets);
+  letter-spacing: -.035em;
 }
 nav a, nav a:hover { color: var(--copy) }
-nav a[aria-current] { color: #204cf6 }
+nav a[aria-current] { color: #204cf6; font-family: var(--display); font-style: italic }
 .tab-frame {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% / 3);
-  color: #204cf6;
   pointer-events: none;
   opacity: 0;
 }
-.tab-frame::before, .tab-frame::after {
+.tab-frame::before {
   content: "";
   position: absolute;
-  width: .52em;
-  height: .52em;
-  border: solid currentColor;
-}
-.tab-frame::before {
-  bottom: 4px;
-  left: max(.15em, 50% - 2.7em);
-  border-width: 0 0 2px 2px;
-}
-.tab-frame::after {
-  top: 4px;
-  right: max(.15em, 50% - 2.7em);
-  border-width: 2px 2px 0 0;
+  inset: 11% 5%;
+  border: 1.3px solid #204cf6;
+  border-radius: 50%;
+  transform: rotate(-7deg);
 }
 nav [aria-current] ~ .tab-frame { opacity: 1 }
 nav [aria-current]:nth-child(2) ~ .tab-frame { transform: translateX(100%) }
@@ -271,6 +263,20 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 .social img[alt="Substack"] { width: 19px }
 .social:hover img { transform: translateY(-3px) }
 
+/* Rotate the artwork independently of its placement and the badge numbers. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.strand, #approach, .process li, .cover-icons, .flowers) img,
+  .grants main > img, .insight-links [aria-current]::before {
+    transition: transform .85s cubic-bezier(.2,.7,.3,1);
+  }
+  :is(.strand, #approach li, .process li):is(:hover, :active) img,
+  :is(.cover-icons, .flowers) img:is(:hover, :active),
+  .grants main > img:is(:hover, :active),
+  .insight-links [aria-current]:is(:hover, :focus-visible, :active)::before {
+    transform: rotate(105deg);
+  }
+}
+
 /* The two rows share one coordinate system, mirrored around the midpoint. */
 .hero {
   display: flex;
@@ -305,7 +311,6 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
   width: var(--size);
   height: var(--size);
   translate: -50% 0;
-  transition: transform .5s cubic-bezier(.2,.8,.25,1);
 }
 .strand img:first-child { top: 0 }
 .strand img:last-child { bottom: 0; left: calc(100% - var(--x)) }
@@ -326,7 +331,6 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
   transition: stroke .25s, stroke-width .25s;
 }
 @media (hover: hover) {
-  .strand:hover img { transform: rotate(35deg) scale(1.14) }
   .strand:hover path { stroke: #204cf6; stroke-width: 2.5 }
   .strand:hover svg { z-index: 1 }
 }
@@ -388,8 +392,7 @@ main > img { width: 76px; margin: 0 auto 26px }
 :is(.process, .grants) main { max-width: 780px }
 :is(.process, .grants) h2 { margin: 1.55em 0 .65em }
 .process ul { margin: 0; padding: 32px 0; gap: 36px 12px; text-align: center; font: 500 17px/1.2 var(--body); font-feature-settings: var(--sans-sets) }
-.process li img { width: 58px; margin: 0 auto 13px; transition: transform .4s }
-.process li:hover img { transform: rotate(36deg) }
+.process li img { width: 58px; margin: 0 auto 13px }
 .process .dark, .grants .dark {
   margin-block: clamp(52px, 6vw, 96px);
   padding-block: clamp(54px, 6vw, 96px);
@@ -436,7 +439,6 @@ th { font-weight: 500 }
   .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
   .brand .mark { width: 34px }
   nav { width: min(100%, 430px); font-size: clamp(14px, 4.25vw, 17px) }
-  nav a { padding-inline: .35em }
   footer { font-size: 16px }
   .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
   .network { --size: 11.5vw; width: 86%; height: clamp(205px, 31svh, 300px); margin-bottom: 46px }

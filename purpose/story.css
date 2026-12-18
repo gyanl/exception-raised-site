@@ -38,13 +38,9 @@ canvas, figure { display: none; margin: 0 }
 .cover-icons img:nth-child(10) { left: 55%; top: 83%; scale: .38 }
 .cover-icons img:nth-child(11) { left: 86%; top: 67%; scale: .36 }
 .cover-icons img:nth-child(12) { left: 62%; top: 18%; scale: .34 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.cover-icons, .flowers) img {
-    pointer-events: auto;
-    clip-path: circle(50%);
-    transition: transform .65s cubic-bezier(.2,.7,.3,1);
-  }
-  :is(.cover-icons, .flowers) img:hover { transform: rotate(72deg) }
+.cover-icons img, .flowers img {
+  pointer-events: auto;
+  clip-path: circle(50%);
 }
 @media (min-aspect-ratio: 5/2) {
   .cover-icons img:nth-child(2), .cover-icons img:nth-child(12) { top: 10%; scale: .32 }
@@ -326,7 +322,7 @@ figcaption { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: 
 }
 #collaboration { --shape: url("../images/bloom.svg") }
 #retention { --shape: url("../images/plus.svg") }
-#opportunity { --shape: url("../images/diamond.svg") }
+#opportunity { --shape: url("../images/aster.svg") }
 .copy .insight-links [aria-current]::before {
   content: "";
   position: absolute;
