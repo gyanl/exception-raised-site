@@ -86,28 +86,125 @@ function drawCover() {
   ctx.fill();
 }
 
-// One field of 500 dots stands for 50,000 people. The second uses
-// a denominator of 100 to show India's share of global output.
-function drawField(canvas, progress, share) {
-  const {ctx, w, h} = surface(canvas);
-  const cols = share ? 10 : 25;
-  const rows = share ? 10 : 20;
-  const unit = Math.min(w / cols, h / rows);
+// A single person stays at the center of the first hundred. Pull back
+// through successive groups of 100, without changing the unit of measure.
+const talent = document.querySelector('#talent');
+const scaleCanvas = talent.querySelector('canvas');
+const counter = talent.querySelector('h2 span');
+const number = new Intl.NumberFormat('en-US');
+const milestones = [1, 10, 100, 1000, 10000, 50000];
+
+function centerOut(columns, rows, aspect) {
+  const positions = [];
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
+      const dx = x - Math.floor(columns / 2);
+      const dy = y - Math.floor(rows / 2);
+      positions.push({x: dx, y: dy, distance: Math.max(Math.abs(dx) / aspect, Math.abs(dy))});
+    }
+  }
+  return positions.sort((a, b) => a.distance - b.distance ||
+    Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+}
+
+const hundred = centerOut(10, 10, 1);
+const tile = document.createElement('canvas');
+tile.width = tile.height = 400;
+const ink = tile.getContext('2d');
+ink.fillStyle = '#111';
+for (const {x, y} of hundred) dot(ink, (x + 5.5) * 40, (y + 5.5) * 40, 12);
+ink.fill();
+
+let field;
+function layout(w, h) {
+  // Fit 500 blocks to the available screen, keeping the dot pitch equal
+  // in both directions. The final row can be shorter than the others.
+  const columns = Math.round(Math.sqrt(500 * w / h));
+  const rows = Math.ceil(500 / columns);
+  const blocks = centerOut(columns, rows, w / h);
+  // Trim the outer corners evenly if the screen fits more than 500 blocks.
+  const corners = [...blocks].sort((a, b) =>
+    Math.hypot(b.x / columns, b.y / rows) - Math.hypot(a.x / columns, a.y / rows));
+  const omit = new Set(corners.slice(0, blocks.length - 500));
+  const points = [];
+  let left = 0, right = 0, top = 0, bottom = 0;
+  for (const block of blocks) {
+    if (omit.has(block)) continue;
+    for (const point of hundred) {
+      const x = block.x * 11.5 + point.x;
+      const y = block.y * 11.5 + point.y;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      points.push({x, y, left, right, top, bottom});
+    }
+  }
+  return {w, h, points};
+}
+
+function drawTalent() {
+  const bounds = talent.getBoundingClientRect();
+  if (bounds.top > innerHeight || bounds.bottom <= 0) return;
+  const {clientWidth: width, clientHeight: height} = scaleCanvas;
+  if (!width || !height) return;
+  if (!field || field.w !== width || field.h !== height) field = layout(width, height);
+
+  const travel = bounds.height - talent.firstElementChild.offsetHeight;
+  const progress = still.matches || travel <= 0 ? 1 : clamp(-bounds.top / travel);
+  const stage = clamp(progress / .93) * (milestones.length - 1);
+  const i = Math.min(milestones.length - 2, Math.floor(stage));
+  const k = smooth((stage - i) / .96);
+  const zoom = milestones[i] * Math.pow(milestones[i + 1] / milestones[i], k);
+  if (zoom === field.zoom) return;
+  field.zoom = zoom;
+  const count = Math.round(zoom);
+  counter.textContent = number.format(count) + (count === 50000 ? '+' : '');
+
+  const {ctx, w, h} = surface(scaleCanvas);
+  // Look a little ahead so the camera moves continuously before a new
+  // row or block appears, even when scrolling the sequence in reverse.
+  let left = 0, right = 0, top = 0, bottom = 0;
+  for (let j = 0; j < 32; j++) {
+    const index = Math.min(49999, Math.round(zoom + (zoom - 1) * j / 80) - 1);
+    const bounds = field.points[index];
+    left += bounds.left / 32;
+    right += bounds.right / 32;
+    top += bounds.top / 32;
+    bottom += bounds.bottom / 32;
+  }
+  const pitch = Math.min(w / (right - left + 2), h / (bottom - top + 2), 135);
+  ctx.translate((w - pitch * (left + right)) / 2, (h - pitch * (top + bottom)) / 2);
+  // Draw complete hundreds from a cached tile and only draw the
+  // unfinished group point by point.
+  const complete = count < 500 ? 0 : count - count % 100;
+  for (let n = 0; n < complete; n += 100) {
+    const {x, y} = field.points[n];
+    ctx.drawImage(tile, (x - 5.5) * pitch, (y - 5.5) * pitch, pitch * 10, pitch * 10);
+  }
   ctx.beginPath();
-  for (let i = 0; i < rows * cols; i++) {
-    const col = i % cols, row = Math.floor(i / cols);
-    const arrive = smooth((progress - .18 * col / cols - .15 * row / rows) / .67);
-    const x = w / 2 + (col - (cols - 1) / 2) * unit;
-    const y = h / 2 + (row - (rows - 1) / 2) * unit;
-    const r = share ? .31 : .225;
-    dot(ctx, mix(0, x, arrive), mix(h / 2, y, arrive), r * unit * arrive);
+  for (let n = complete; n < count; n++) {
+    const {x, y} = field.points[n];
+    dot(ctx, x * pitch, y * pitch, pitch * .3);
   }
-  if (share) {
-    ctx.strokeStyle = '#aaa';
-    ctx.stroke();
-    ctx.beginPath();
-    dot(ctx, mix(0, unit / 2, smooth(progress / .67)), mix(h / 2, unit / 2, smooth(progress / .67)), .33 * unit);
+  ctx.fill();
+}
+
+function drawShare(canvas, progress) {
+  const {ctx, w, h} = surface(canvas);
+  const unit = Math.min(w, h) / 10;
+  ctx.beginPath();
+  for (let i = 0; i < 100; i++) {
+    const col = i % 10, row = Math.floor(i / 10);
+    const arrive = smooth((progress - .018 * col - .015 * row) / .67);
+    const x = w / 2 + (col - 4.5) * unit;
+    const y = h / 2 + (row - 4.5) * unit;
+    dot(ctx, mix(0, x, arrive), mix(h / 2, y, arrive), .31 * unit * arrive);
   }
+  ctx.strokeStyle = '#aaa';
+  ctx.stroke();
+  ctx.beginPath();
+  dot(ctx, mix(0, unit / 2, smooth(progress / .67)), mix(h / 2, unit / 2, smooth(progress / .67)), .33 * unit);
   ctx.fill();
 }
 
@@ -193,7 +290,7 @@ function drawCollaborators(progress) {
   });
 }
 
-const tables = chapters.slice(4).map(section => [...section.querySelectorAll('td')].map(cell => ({
+const tables = chapters.slice(3).map(section => [...section.querySelectorAll('td')].map(cell => ({
   cell, fraction: parseInt(cell.textContent, 10) / 100
 })));
 
@@ -202,6 +299,7 @@ function render() {
   bend = still.matches ? 0 : mix(bend, pointer, .14);
   if (!still.matches && Math.abs(bend - pointer) > .001) requestDraw();
   drawCover();
+  drawTalent();
   const box = story.getBoundingClientRect();
   const read = still.matches ? 1 : clamp((innerHeight * .65 - box.top) / box.height);
   story.style.setProperty('--read', read * 100 + '%');
@@ -212,10 +310,10 @@ function render() {
     const element = canvas || section.querySelector('table');
     const rect = element.getBoundingClientRect();
     const progress = still.matches ? 1 : clamp((innerHeight - rect.top) / Math.min(innerHeight * .42, rect.height * .85));
-    if (i < 2) drawField(canvas, progress, i === 1);
-    else if (i === 2) drawGraph(progress);
-    else if (i === 3) drawCollaborators(progress);
-    else tables[i - 4].forEach(({cell, fraction}, row) => {
+    if (i === 0) drawShare(canvas, progress);
+    else if (i === 1) drawGraph(progress);
+    else if (i === 2) drawCollaborators(progress);
+    else tables[i - 3].forEach(({cell, fraction}, row) => {
       cell.style.setProperty('--fill', fraction * smooth((progress - row * .06) / .75));
     });
   });

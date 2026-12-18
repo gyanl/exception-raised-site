@@ -19,6 +19,34 @@ canvas, figure { display: none; margin: 0 }
   height: 100%;
 }
 .cover :is(h1,a) { position: relative; z-index: 1; pointer-events: auto }
+/* The counter and field share a single pinned viewport. */
+#talent { position: relative }
+#talent h2 { font-size: clamp(66px, 8vw, 148px); line-height: 1; font-variant-numeric: tabular-nums }
+.scale-heading { display: flex; align-items: center; justify-content: space-between; gap: 5vw }
+.purpose .scale-heading p { margin: 0; font-size: clamp(18px, 1.65vw, 30px); max-width: 36ch }
+.scale-view { padding-block: 6svh }
+.draw .scale-view {
+  height: 100svh;
+  min-height: 500px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 4svh;
+}
+.draw #talent figure {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2svh;
+  min-height: 0;
+}
+.draw #talent canvas { width: 100%; height: 100%; max-width: none; min-height: 0; aspect-ratio: auto }
+@media (prefers-reduced-motion: no-preference) and (min-height: 501px) {
+  .draw #talent { height: 370svh }
+  .draw .scale-view { position: sticky; top: 0 }
+}
+@media (max-width: 700px) {
+  .scale-heading { align-items: start; flex-direction: column; gap: 16px }
+  .draw .scale-view { padding-block: 4svh }
+  .purpose .scale-heading p { font-size: clamp(16px, 4.6vw, 21px) }
+}
 .story {
   --line: 50%;
   position: relative;
@@ -63,7 +91,7 @@ canvas, figure { display: none; margin: 0 }
 #researchers canvas { aspect-ratio: 1 }
 #researchers figcaption { min-height: 2.5em }
 .story h2 { font-size: clamp(36px, 4.5vw, 90px) }
-:is(#talent, #output) h2 { font-size: clamp(72px, 8vw, 160px); line-height: 1 }
+#output h2 { font-size: clamp(72px, 8vw, 160px); line-height: 1 }
 .copy small { display: block; margin-bottom: 24px; text-transform: uppercase; letter-spacing: .05em; font: 14px var(--body) }
 .purpose main p { font: clamp(21px, 1.85vw, 32px)/1.36 var(--body); letter-spacing: -.025em; max-width: 32ch }
 .more { display: inline-block; margin-top: 30px; font-size: clamp(17px, 1.45vw, 24px) }

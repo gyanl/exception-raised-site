@@ -271,7 +271,7 @@ article img { width: 100%; aspect-ratio: 1; object-fit: cover }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { font-size: 17px }
 blockquote { margin: 0; border-left: 1px solid var(--rule); padding-left: 2.5vw }
-blockquote p { margin: 0; font: italic 400 clamp(25px, 2.2vw, 38px)/1.2 var(--heading); letter-spacing: -.025em }
+blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--heading); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
 table { border-collapse: collapse; width: 100%; margin-top: 30px; font-variant-numeric: tabular-nums }
