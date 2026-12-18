@@ -37,7 +37,7 @@
 :root {
   --heading: "Timeless Serif Text", Georgia, serif;
   --display: "Timeless Serif", Georgia, serif;
-  --serif-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14", "ss15", "ss16", "ss17", "ss18", "ss19", "ss20";
+  --serif-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14", "ss15", "ss16", "ss17", "ss18";
   --sans-sets: "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11", "ss12", "ss13", "ss14";
   --paper: #fcfbf7;
   --ink: #161615;
@@ -93,7 +93,7 @@ header a, footer a, .explore { text-decoration: none }
 .brand:hover img { transform: rotate(72deg) }
 nav { gap: clamp(20px, 2.6vw, 50px) }
 nav a { position: relative; isolation: isolate }
-nav a[aria-current]::before, .signup, .portrait {
+nav a[aria-current]::before, .signup {
   border-radius: var(--radius);
   corner-shape: squircle;
 }
@@ -285,23 +285,23 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
   padding-block: clamp(20px, 2.3vw, 38px);
   text-decoration: none;
 }
-.portrait { display: flex; overflow: hidden; aspect-ratio: 1; flex: none }
+.portrait { display: flex; overflow: hidden; border-radius: 50%; aspect-ratio: 1; flex: none }
 .portrait img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover }
 .portrait img[src$="/adarsh.jpeg"] { object-position: right; transform: scale(1.8); transform-origin: top right }
 .portrait img[src$="/sooraj.jpeg"] { object-position: bottom; transform: scale(1.55); transform-origin: 50% 80% }
 .portrait img[src$="/shapath.jpg"] { object-position: 8% center }
 .portrait img[src$="/ranita.jpg"] { object-position: 55% center }
 #grantees .portrait {
-  width: clamp(78px, 7.8vw, 132px);
+  width: clamp(39px, 3.9vw, 66px);
   transition: transform .25s;
 }
-:is(#grantees, article) img[src$="/tkc.jpeg"] { object-fit: contain; background: black }
+.portrait img:is([src$="/tkc.jpeg"], [src$="/iitm.png"]) { object-fit: contain; padding: 8%; background: black }
 #grantees a:hover .portrait { transform: scale(1.04) }
 #grantees h3 { font-size: clamp(23px, 2vw, 33px) }
 #grantees p { margin-top: 7px; font-size: 15px; line-height: 1.38 }
 @media (min-width: 701px) and (max-width: 1080px) {
   #grantees a { flex-direction: column; align-items: flex-start }
-  #grantees .portrait { width: min(100%, 200px) }
+  #grantees .portrait { width: min(50%, 100px) }
 }
 @media (max-width: 700px) {
   #grantees ul { grid-template-columns: 1fr }
@@ -329,8 +329,8 @@ details p { margin: 0 0 30px; max-width: 67ch; overflow-wrap: anywhere }
 dt { font-size: 25px }
 dd { margin: .3em 0 1em }
 .portfolio main { max-width: 1340px }
-article { display: grid; grid-template-columns: 1fr 2.15fr 1.55fr; gap: 4vw; align-items: start; padding: clamp(48px, 5vw, 88px) 0 }
-article .portrait { --radius: 14px; width: 100% }
+article { display: grid; grid-template-columns: .5fr 2.45fr 1.75fr; gap: 4vw; align-items: start; padding: clamp(48px, 5vw, 88px) 0 }
+article .portrait { width: 100% }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
 article p { font-size: 17px }
 blockquote { margin: 0 }
@@ -352,7 +352,7 @@ th { font-weight: 500 }
   #approach ol { grid-template-columns: repeat(2, 1fr); row-gap: 45px }
   .notes { font-size: 16px; gap: 8px }
   .notes li + li::before { margin-right: 8px }
-  article { grid-template-columns: 1fr 2.4fr }
+  article { grid-template-columns: .5fr 2.9fr }
   blockquote { grid-column: 2 }
   .hero { min-height: min(810px, calc(100svh - 85px)) }
   .network { width: 93%; height: 34vw }
@@ -381,7 +381,7 @@ th { font-weight: 500 }
   #approach h3 { font-size: 26px }
   .process ul { grid-template-columns: repeat(2, 1fr); font-size: 16px }
   article { display: block; padding: 36px 0 }
-  article .portrait { width: min(100%, 260px); margin-bottom: 24px }
+  article .portrait { width: min(50%, 130px); margin-bottom: 24px }
   blockquote { margin-top: 24px }
   .data table { font-size: 14px; table-layout: fixed }
 }

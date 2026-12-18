@@ -45,7 +45,7 @@
           <select aria-label="${label} font"></select>
           <select aria-label="${label} style"></select>
         </div>
-        <label><input type="checkbox" checked aria-label="${label} stylistic alternates"> All stylistic alternates</label>
+        <label><input type="checkbox" checked aria-label="${label} stylistic alternates"> Stylistic alternates</label>
       </fieldset>`).join('')}
     <div class="type-actions">
       <button type="button" id="type-reset">Reset</button>
