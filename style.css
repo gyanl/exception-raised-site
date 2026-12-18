@@ -80,7 +80,7 @@ p { margin: .9em 0 0 }
 p, .grants :is(li, dd), .notes { color: var(--copy) }
 p a:not(:hover), blockquote p { color: var(--ink) }
 main, header, footer { max-width: 1640px; margin: 0 auto }
-header, footer, nav, .brand, .contact {
+header, footer, nav, .brand {
   display: flex;
   align-items: center;
   font: 500 17px/1.2 var(--body);
@@ -91,6 +91,11 @@ header a, footer a { text-decoration: none }
 .brand { margin-right: auto; gap: 9px; font: 400 29px/1 var(--display); letter-spacing: -.035em; word-spacing: .025em }
 .brand img { width: 32px; transition: transform .5s }
 .brand:hover img { transform: rotate(72deg) }
+nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
 nav a {
   display: flex;
   align-items: center;
@@ -99,17 +104,36 @@ nav a {
   padding-inline: clamp(10px, 1.3vw, 25px);
   border-bottom: 2px solid #dededb;
 }
-nav a:is([aria-current], :focus-visible) { border-color: currentColor }
-@media (hover: hover) {
-  nav a:hover { color: inherit; border-color: currentColor }
+nav a:hover { color: inherit }
+.tab-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / 3);
+  height: 2px;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+}
+nav [aria-current] ~ .tab-line { opacity: 1 }
+nav [aria-current]:nth-child(2) ~ .tab-line { transform: translateX(100%) }
+nav [aria-current]:nth-child(3) ~ .tab-line { transform: translateX(200%) }
+@media (prefers-reduced-motion: no-preference) {
+  /* Carry only the underline across same-origin page changes. */
+  @view-transition { navigation: auto }
+  :root { view-transition-name: none }
+  .tab-line { view-transition-name: tab-line }
+  ::view-transition-group(tab-line) {
+    animation-duration: .26s;
+    animation-timing-function: cubic-bezier(.2,.7,.3,1);
+  }
 }
 .signup {
   border-radius: var(--radius);
   corner-shape: squircle;
 }
-.contact { gap: 5px }
 /* Phosphor Regular controls inherit the link color. */
-.contact::after, .explore::after, .more::after, .back::before, summary::after {
+.explore::after, .more::after, .back::before, summary::after {
   content: "";
   display: inline-block;
   flex: none;
@@ -119,7 +143,6 @@ nav a:is([aria-current], :focus-visible) { border-color: currentColor }
   mask: var(--icon) center / contain no-repeat;
   vertical-align: -.13em;
 }
-.contact::after { --icon: url("icons/arrow-up-right.svg") }
 .explore::after { --icon: url("icons/arrow-down.svg") }
 .more::after { --icon: url("icons/arrow-right.svg") }
 .grants .more::after { --icon: url("icons/arrow-up-right.svg") }
@@ -289,8 +312,7 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 #approach img { width: 68px; margin-bottom: 36px }
 #approach p { font-size: 17px; max-width: 35ch }
 
-#grantees { padding-block: clamp(56px, 7vw, 112px) }
-#grantees h2 { text-align: center }
+#grantees { padding-block: clamp(56px, 7vw, 112px); text-align: center }
 #grantees ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -301,6 +323,7 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 }
 #grantees a {
   display: flex;
+  flex-direction: column;
   align-items: center;
   height: 100%;
   gap: clamp(16px, 1.5vw, 28px);
@@ -320,9 +343,8 @@ footer button { font: inherit; font-feature-settings: inherit; letter-spacing: i
 .portrait img:is([src$="/tkc.jpeg"], [src$="/iitm.png"]) { object-fit: contain; padding: 8%; background: black }
 #grantees a:hover .portrait { transform: scale(1.04) }
 #grantees h3 { font-size: clamp(23px, 2vw, 33px) }
-#grantees p { margin-top: 7px; font-size: 15px; line-height: 1.38 }
+#grantees p { margin-top: 7px; font-size: 15px; line-height: 1.38; text-wrap: balance }
 @media (min-width: 701px) and (max-width: 1080px) {
-  #grantees a { flex-direction: column; align-items: flex-start }
   #grantees .portrait { width: min(50%, 100px) }
 }
 @media (max-width: 700px) {
@@ -350,12 +372,12 @@ summary::-webkit-details-marker { display: none }
 details p { margin: 0 0 30px; max-width: 67ch; overflow-wrap: anywhere }
 dt { font-size: 25px }
 dd { margin: .3em 0 1em }
-.portfolio main { max-width: 1340px }
-article { display: grid; grid-template-columns: .5fr 2.45fr 1.75fr; gap: 4vw; align-items: start; padding: clamp(48px, 5vw, 88px) 0 }
-article .portrait { width: 100% }
+.portfolio main { max-width: 720px; text-align: center }
+article { display: grid; justify-items: center; gap: 24px; padding: clamp(36px, 5vw, 80px) 0 }
+article .portrait { width: min(50%, 130px) }
 article h2 { font-size: clamp(31px, 3vw, 48px) }
-article p { font-size: 17px }
-blockquote { margin: 0 }
+article p { font-size: 17px; text-wrap: balance }
+blockquote { margin: 0; max-width: 600px }
 blockquote p { margin: 0; font: italic 400 clamp(21px, 1.65vw, 28px)/1.26 var(--display); letter-spacing: -.025em }
 blockquote p::before { content: '“' }
 blockquote p::after { content: '”' }
@@ -374,8 +396,6 @@ th { font-weight: 500 }
   #approach ol { grid-template-columns: repeat(2, 1fr); row-gap: 45px }
   .notes { font-size: 16px; gap: 8px }
   .notes li + li::before { margin-right: 8px }
-  article { grid-template-columns: .5fr 2.9fr }
-  blockquote { grid-column: 2 }
   .hero { min-height: min(810px, calc(100svh - 85px)) }
   .network { width: 93%; height: 34vw }
 }
@@ -385,8 +405,7 @@ th { font-weight: 500 }
   .brand { margin: 0; font-size: min(9.5vw, 32px); gap: 8px }
   .brand img { width: 34px }
   nav { width: min(100%, 430px); font-size: clamp(14px, 4.25vw, 17px) }
-  nav a { flex: 1 0 auto; padding-inline: .35em }
-  .contact { font-size: inherit; gap: 3px }
+  nav a { padding-inline: .35em }
   footer { font-size: 16px }
   .hero { min-height: min(850px, calc(100svh - 115px)); padding: 52px 0 }
   .network { --size: 11.5vw; width: 86%; height: clamp(205px, 31svh, 300px); margin-bottom: 46px }
@@ -402,9 +421,6 @@ th { font-weight: 500 }
   #approach p { margin-top: 8px }
   #approach h3 { font-size: 26px }
   .process ul { grid-template-columns: repeat(2, 1fr); font-size: 16px }
-  article { display: block; padding: 36px 0 }
-  article .portrait { width: min(50%, 130px); margin-bottom: 24px }
-  blockquote { margin-top: 24px }
   .data table { font-size: 14px; table-layout: fixed }
 }
 @media (prefers-reduced-motion: reduce) {
