@@ -1,6 +1,6 @@
 .purpose { --ink: #111; --nav-height: 84px }
 .purpose ::selection { background: #111; color: white }
-.cover { --dot-size: 64px; padding-block: 36px; display: grid; justify-items: center; gap: 24px }
+.cover { --dot-size: 64px; padding-block: 36px; display: grid; justify-items: center; gap: 16px }
 .cover h1 {
   max-width: 18ch;
   text-align: center;
@@ -10,7 +10,7 @@ canvas, figure { display: none; margin: 0 }
 .draw .cover {
   position: relative;
   min-height: calc(100svh - var(--nav-height));
-  grid-template-rows: auto 1fr;
+  align-content: center;
 }
 .draw .dot-track {
   display: block;
@@ -19,16 +19,23 @@ canvas, figure { display: none; margin: 0 }
   z-index: 1;
 }
 .first-dot {
-  display: grid;
-  place-items: center;
+  display: block;
   pointer-events: auto;
   width: var(--dot-size);
   aspect-ratio: 1;
   border-radius: 50%;
+}
+.first-dot span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  scale: .5;
   background: linear-gradient(#111 var(--edge, 100%), #eee var(--edge, 100%));
 }
 .first-dot:focus-visible { outline: 2px solid currentColor; outline-offset: 5px }
-.first-dot::after {
+.first-dot span::after {
   content: "";
   width: 52%;
   aspect-ratio: 1;
@@ -73,6 +80,24 @@ canvas, figure { display: none; margin: 0 }
   /* Let the dot stick at the canvas center as the dark panel moves past it. */
   .draw .dot-track { height: calc(var(--dot-size) + 100svh); margin-bottom: -100svh }
   .first-dot { position: sticky; top: var(--pin) }
+  .draw .first-dot span {
+    scale: var(--dot-scale, .5);
+    animation: bounce-dot 1.8s ease-in-out infinite;
+  }
+  .native-scroll .first-dot span {
+    animation: bounce-dot 1.8s ease-in-out infinite, grow-dot auto ease-in-out both;
+    animation-timeline: auto, scroll(root block);
+    animation-range: normal, 0px var(--grow-end);
+  }
+  @keyframes bounce-dot {
+    0%, 60%, 100% { translate: 0 0 }
+    30% { translate: 0 var(--lift, -8px) }
+  }
+  @keyframes grow-dot {
+    from { scale: .5 }
+    35% { translate: 0 0 }
+    to { scale: 1; translate: 0 0 }
+  }
   .draw #talent { height: 370svh }
   /* Overlap the two panels while the network comes into view. */
   .draw { --handoff: 100svh }

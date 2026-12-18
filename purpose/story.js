@@ -142,6 +142,9 @@ function measureIntro() {
   const size = Math.min(1, Math.min(rect.width, rect.height) * .15 / radius);
   const headingBottom = scaleHeading.getBoundingClientRect().bottom - panel.top;
   intro = {y, radius: radius * size, headingBottom, fade: Math.min(100, rect.height * .28)};
+  // Finish growing before the circle touches the dark section.
+  intro.growEnd = Math.max(1, (page.talent - y - intro.radius) * .9);
+  firstDot.style.setProperty('--grow-end', `${intro.growEnd}px`);
   firstDot.style.setProperty('--pin', `${y - radius}px`);
   firstDot.style.transform = size < 1 ? `scale(${size})` : '';
 }
@@ -156,6 +159,11 @@ function drawIntro(top) {
     counter.textContent = '1';
     talent.style.removeProperty('--reveal');
     if (field) field.zoom = field.count = null;
+  }
+  if (!nativeScroll) {
+    const t = clamp((page.talent - top) / intro.growEnd);
+    firstDot.style.setProperty('--dot-scale', mix(.5, 1, smooth(t)));
+    firstDot.style.setProperty('--lift', `${-8 * (1 - smooth(t / .35))}px`);
   }
   // Only change the fill while the boundary crosses the dot.
   const edge = clamp((top - y + radius) / (2 * radius));
